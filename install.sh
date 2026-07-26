@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ANSI Colors & Formatting for Modern Cyber Terminal
+# ANSI Colors & Formatting for Modern Responsive Terminal
 ESC=$'\x1b'
 R="${ESC}[0m"; B="${ESC}[1m"; D="${ESC}[2m"
 C="${ESC}[36m"; BC="${ESC}[96m"; M="${ESC}[35m"; BM="${ESC}[95m"
@@ -37,46 +37,44 @@ OPTS=(
 NUM=${#OPTS[@]}
 
 print_header() {
-  local bar66=""
-  for ((i=0; i<66; i++)); do bar66+="$cH"; done
+  local bar46=""
+  for ((i=0; i<46; i++)); do bar46+="$cH"; done
   echo ""
-  echo -e "  ${BC}${cTL}${bar66}${cTR}${R}"
-  echo -e "  ${BC}${cV}${R}                                                                  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}${X}${X}   ${X}${X}${X}${X} ${X}   ${X} ${X}${X}${X} ${X}${X}${X}${X}  ${X}${X}${X}  ${X}${X}${X}${X}${X} ${X}${X}${X}${X}${X}   ${X}${X}${X}  ${X}${X}${X} ${R}  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}   ${X}  ${X} ${X} ${X}${X}  ${X}  ${X}  ${X}    ${X}   ${X}   ${X} ${X}      ${X}   ${X}  ${X} ${R}  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}   ${X}  ${X} ${X} ${X} ${X}${X}  ${X}  ${X}  ${X} ${X}  ${X}${X}${X}${X}${X}   ${X}   ${X}${X}${X}${X}   ${X}${X}${X}${X}${X}  ${X} ${R}  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}   ${X}  ${X}   ${X} ${X}  ${X}${X}  ${X}  ${X}  ${X}  ${X}   ${X}   ${X}   ${X}      ${X}   ${X}  ${X} ${R}  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B}  ${X}${X}${X}   ${X}   ${X} ${X}   ${X} ${X}${X}${X} ${X}${X}${X}${X}  ${X}   ${X}   ${X}   ${X}${X}${X}${X}${X}  ${X}   ${X} ${X}${X}${X}${R}  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}                                                                  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}    ${D}---${R} ${C}${B}UNIVERSAL GOVERNANCE SYSTEM${R} ${D}//${R} ${Y}${B}v1.0.0${R} ${D}---${R}     ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}                                                                  ${BC}${cV}${R}"
-  echo -e "  ${BC}${cBL}${bar66}${cBR}${R}"
+  echo -e "  ${BC}${cTL}${bar46}${cTR}${R}"
+  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}${X}${X}   ${X}${X}${X}${X} ${X}   ${X} ${X}${X}${X}  ${X}${X}${X}   ${X}${X}${X}${X} ${X}${X}${X}${X}${X} ${R} ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X} ${X} ${X}${X}  ${X}  ${X}   ${X}   ${X}  ${X}   ${X}  ${X}   ${R} ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X} ${X} ${X} ${X}${X}  ${X}  ${X}   ${X}${X}${X}${X} ${X}${X}${X}${X}  ${X}${X}${X}${X} ${R} ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X}   ${X} ${X}  ${X}${X}  ${X}   ${X}   ${X}  ${X}   ${X}  ${X}   ${R} ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}${X}${X}   ${X}   ${X} ${X}   ${X} ${X}${X}${X}  ${X}   ${X}  ${X}   ${X}  ${X}${X}${X}${X}${X}${R} ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}     ${C}${B}UNIVERSAL GOVERNANCE ENGINE v1.0.0${R}    ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
+  echo -e "  ${BC}${cBL}${bar46}${cBR}${R}"
   echo ""
 }
 
-# ── Interactive Assistant Selector (Flicker-Free ANSI) ──
+# ── Interactive Assistant Selector ──
 if [ -z "$ASSISTANT" ]; then
   echo -ne "$HC"
   SEL=0
   clear 2>/dev/null || true
   print_header
   echo -e "  ${W}${B}SELECT YOUR AI ASSISTANT ADAPTER${R}"
-  echo -e "  ${D}Navigate with Up/Down Arrow keys, press Enter to confirm.${R}"
+  echo -e "  ${D}Navigate with Up/Down Arrow keys, press Enter.${R}"
   echo ""
 
   draw_menu() {
     for ((i=0; i<NUM; i++)); do
       local item="${OPTS[i]}"
       local name="${item%%:*}"
-      local rest="${item#*:}"
-      local desc="${rest#*:}"
       local namePad
-      printf -v namePad "%-22s" "$name"
+      printf -v namePad "%-20s" "$name"
 
       if [ $i -eq $SEL ]; then
-        echo -e "  ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R} ${BC}${cArrow} ${desc}${R}"
+        echo -e "  ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R}"
       else
-        echo -e "    ${D}${namePad}   ${cArrow} ${desc}${R}"
+        echo -e "    ${D}${namePad}${R}"
       fi
     done
   }
@@ -108,15 +106,15 @@ fi
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
-bar66=""
-for ((i=0; i<66; i++)); do bar66+="$cH"; done
+bar46=""
+for ((i=0; i<46; i++)); do bar46+="$cH"; done
 
 echo ""
-echo -e "  ${BC}${bar66}${R}"
+echo -e "  ${BC}${bar46}${R}"
 echo -e "  ${BM}${B}⚡ DEPLOYING OMNIGATE AI GOVERNANCE MATRIX${R}"
-echo -e "  ${BC}${bar66}${R}"
-echo -e "  ${D}Target Directory :${R} ${W}${TARGET_DIR}${R}"
-echo -e "  ${D}Selected Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
+echo -e "  ${BC}${bar46}${R}"
+echo -e "  ${D}Target  :${R} ${W}${TARGET_DIR}${R}"
+echo -e "  ${D}Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
 echo ""
 
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -159,7 +157,7 @@ TOTAL=$((${#FILES[@]} + 1)); STEP=0
 
 render_progress() {
   local step=$1 total=$2 label=$3
-  local pct=$((step * 100 / total)) barWidth=32
+  local pct=$((step * 100 / total)) barWidth=24
   local filled=$((pct * barWidth / 100))
   local edge="" empty=0
   if [ $filled -gt 0 ] && [ $filled -lt $barWidth ]; then
@@ -214,7 +212,7 @@ fi
 show_ok() {
   sleep 0.06
   local namePad
-  printf -v namePad "%-20s" "$1"
+  printf -v namePad "%-18s" "$1"
   echo -e "  ${BC}[${BG}+${BC}]${R} ${W}${namePad}${R} ${D}${cArrow}${R} ${BC}$2${R}"
 }
 
@@ -226,11 +224,11 @@ show_ok "Assistant Adapter"  "$AD"
 show_ok "Secret Shielding"   "Protected via .gitignore"
 
 echo ""
-echo -e "  ${BG}${cTL}${bar66}${cTR}${R}"
-echo -e "  ${BG}${cV}  ${W}${B}GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING${R}  ${BG}${cV}${R}"
-echo -e "  ${BG}${cBL}${bar66}${cBR}${R}"
+echo -e "  ${BG}${cTL}${bar46}${cTR}${R}"
+echo -e "  ${BG}${cV}  ${W}${B}OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING${R}  ${BG}${cV}${R}"
+echo -e "  ${BG}${cBL}${bar46}${cBR}${R}"
 echo ""
 echo -e "  ${W}${B}Next Steps:${R}"
-echo -e "    ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W} to verify your stack.${R}"
-echo -e "    ${BC}2.${R} ${W}Prompt your assistant:${R} ${Y}'Read OMNIGATE.md before starting'${R}"
+echo -e "    ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W}${R}"
+echo -e "    ${BC}2.${R} ${W}Prompt: ${Y}'Read OMNIGATE.md before starting'${R}"
 echo ""

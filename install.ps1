@@ -17,7 +17,7 @@ $Opts = @(
   @{ N = "Continue.dev";         K = "continue";    D = "Open-Source IDE Extension Protocol" }
 )
 
-# 100% Safe 7-Bit ASCII Escapes & Block Casting
+# 100% Safe 7-Bit ASCII & Responsive 46-Col Palette
 $E = [char]27
 $R = "$E`[0m"
 $B = "$E`[1m"
@@ -45,25 +45,25 @@ $cV  = [string][char]0x2502
 $cPlay = [string][char]0x25B6
 $cArrow = [string][char]0x00BB
 
-$X = [string][char]0x2588  # Full Block for Huge Font
+$X = [string][char]0x2588  # Full Block for Logo
 $BlockDark  = [string][char]0x2593
 $BlockLight = [string][char]0x2591
 $SpinChars  = @("|", "/", "-", "\")
 
 function Print-Header {
-  $bar = $cH * 66
+  $bar46 = $cH * 46
   Write-Host ""
-  Write-Host "  $BC$cTL$bar$cTR$R"
-  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X$X$X$X $X   $X $X$X$X $X$X$X$X  $X$X$X  █████ █████   $X$X$X  $X$X$X $R  $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X $X $X$X  $X  $X  $X    $X   $X   $X $X      $X   $X  $X  $R  $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X █ $X █ $X$X  $X  $X  $X █  $X$X$X$X$X   $X   ████   $X$X$X$X$X  $X  $R  $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X   $X █  $X$X  $X  $X  $X  $X   $X   $X   $X      $X   $X  $X  $R  $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B  $X$X$X   $X   $X █   $X $X$X$X $X$X$X$X  $X   $X   $X   █████  $X   $X $X$X$X$R  $BC$cV$R"
-  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
-  Write-Host "  $BC$cV$R    $D---$R $C$B UNIVERSAL GOVERNANCE SYSTEM $R $D//$R $Y$B v1.0.0 $R $D---$R     $BC$cV$R"
-  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
-  Write-Host "  $BC$cBL$bar$cBR$R"
+  Write-Host "  $BC$cTL$bar46$cTR$R"
+  Write-Host "  $BC$cV$R                                              $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X$X$X$X $X   $X $X$X$X  $X$X$X   $X$X$X$X █████ $R $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X $X $X$X  $X  $X   $X   $X  $X   $X  █   $R $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X █ $X █ $X$X  $X  $X   $X$X$X$X $X$X$X$X  ████ $R $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X   $X █  $X$X  $X   $X   $X  $X   $X  █   $R $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X   $X █   $X $X$X$X  $X   $X  $X   $X  █████$R $BC$cV$R"
+  Write-Host "  $BC$cV$R                                              $BC$cV$R"
+  Write-Host "  $BC$cV$R     $C$B UNIVERSAL GOVERNANCE ENGINE v1.0.0 $R    $BC$cV$R"
+  Write-Host "  $BC$cV$R                                              $BC$cV$R"
+  Write-Host "  $BC$cBL$bar46$cBR$R"
   Write-Host ""
 }
 
@@ -75,17 +75,17 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   Print-Header
 
   Write-Host "  $W$B SELECT YOUR AI ASSISTANT ADAPTER $R"
-  Write-Host "  $D Navigate with Up/Down Arrow keys, press Enter to confirm.$R"
+  Write-Host "  $D Navigate with Up/Down Arrow keys, press Enter.$R"
   Write-Host ""
 
   function Redraw-Menu([int]$Idx) {
     for ($i = 0; $i -lt $Opts.Count; $i++) {
       $opt = $Opts[$i]
-      $namePad = $opt.N.PadRight(22)
+      $namePad = $opt.N.PadRight(20)
       if ($i -eq $Idx) {
-        Write-Host "  $BC$cPlay$R $Highlight $namePad $R $BC$cArrow $($opt.D)$R"
+        Write-Host "  $BC$cPlay$R $Highlight $namePad $R"
       } else {
-        Write-Host "    $D$namePad   $cArrow $($opt.D)$R"
+        Write-Host "    $D$namePad$R"
       }
     }
   }
@@ -115,13 +115,13 @@ if ([string]::IsNullOrEmpty($Assistant)) {
 }
 
 # ── Deployment Sequence ──
-$bar = $cH * 66
+$bar46 = $cH * 46
 Write-Host ""
-Write-Host "  $BC$bar$R"
+Write-Host "  $BC$bar46$R"
 Write-Host "  $BM$B DEPLOYING OMNIGATE AI GOVERNANCE MATRIX $R"
-Write-Host "  $BC$bar$R"
-Write-Host "  $D Target Directory :$R $W$TargetDir$R"
-Write-Host "  $D Selected Adapter :$R $BC$B$($Assistant.ToUpper())$R"
+Write-Host "  $BC$bar46$R"
+Write-Host "  $D Target  :$R $W$TargetDir$R"
+Write-Host "  $D Adapter :$R $BC$B$($Assistant.ToUpper())$R"
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
@@ -167,7 +167,7 @@ function Render-Progress {
   param([int]$StepNum, [int]$MaxSteps, [string]$Label)
   if ($MaxSteps -le 0) { $MaxSteps = 1 }
   $pct = [int]($StepNum * 100 / $MaxSteps)
-  $barWidth = 32
+  $barWidth = 24
   $filled = [int]($pct * $barWidth / 100)
   $edge = ""
   if ($filled -gt 0 -and $filled -lt $barWidth) {
@@ -183,7 +183,7 @@ function Render-Progress {
   $pctStr = $pct.ToString().PadLeft(3)
 
   $line = "  $BM$spin$R $BC$barStr$R $Y$pctStr%$R $D$Label$R"
-  Write-Host ("`r" + $line.PadRight(80)) -NoNewline
+  Write-Host ("`r" + $line.PadRight(70)) -NoNewline
 }
 
 function Download-Component {
@@ -214,7 +214,7 @@ Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Binding $($A
 Download-Component -RelPath $Adapter.S -DestRelPath $Adapter.D
 
 Start-Sleep -Milliseconds 250
-Write-Host ("`r" + (" " * 80)) -NoNewline
+Write-Host ("`r" + (" " * 70)) -NoNewline
 Write-Host "`r"
 Write-Host $SC -NoNewline
 
@@ -240,18 +240,18 @@ $Components = @(
 
 foreach ($comp in $Components) {
   Start-Sleep -Milliseconds 60
-  $namePadded = $comp.Name.PadRight(20)
+  $namePadded = $comp.Name.PadRight(18)
   $valPadded = $comp.Val
   Write-Host "  $BC`[$BG`+$BC`]$R $W$namePadded$R $D$cArrow$R $BC$valPadded$R"
 }
 
-$box66 = $cH * 66
+$box46 = $cH * 46
 Write-Host ""
-Write-Host "  $BG$cTL$box66$cTR$R"
-Write-Host "  $BG$cV  $W$B GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING    $R$BG$cV$R"
-Write-Host "  $BG$cBL$box66$cBR$R"
+Write-Host "  $BG$cTL$box46$cTR$R"
+Write-Host "  $BG$cV  $W$B OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING  $R$BG$cV$R"
+Write-Host "  $BG$cBL$box46$cBR$R"
 Write-Host ""
 Write-Host "  $W$B Next Steps:$R"
-Write-Host "    $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W to verify your stack.$R"
-Write-Host "    $BC2.$R $W Prompt your assistant:$R $Y'Read OMNIGATE.md before starting'$R"
+Write-Host "    $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W$R"
+Write-Host "    $BC2.$R $W Prompt: $Y'Read OMNIGATE.md before starting'$R"
 Write-Host ""

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-C='\033[0;36m'; G='\033[0;32m'; Y='\033[1;33m'; D='\033[0;90m'; H='\033[30;46m'; N='\033[0m'
+C='\033[0;36m'; G='\033[0;32m'; Y='\033[1;33m'; D='\033[0;90m'; W='\033[0;37m'
+H='\033[30;46m'; N='\033[0m'; DC='\033[0;36m'
+BF=$'\xe2\x96\x88'; BL=$'\xe2\x96\x91'; BE=$'\xe2\x96\x93'
+SPIN=('|' '/' '-' '\'); SI=0
 
 TARGET_DIR="."; ASSISTANT=""
 RAW="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
@@ -15,6 +18,7 @@ done
 OPTS=("Antigravity / Gemini:antigravity" "Claude Code:claude" "Cursor:cursor"
   "Windsurf:windsurf" "GitHub Copilot:copilot" "OpenAI Codex CLI:codex"
   "Aider:aider" "Continue.dev:continue")
+NUM=${#OPTS[@]}
 
 header() {
   echo ""
@@ -25,28 +29,24 @@ header() {
 }
 
 if [ -z "$ASSISTANT" ]; then
-  SEL=0; NUM=${#OPTS[@]}
-
+  SEL=0
   draw_menu() {
     for ((i=0; i<NUM; i++)); do
       label="${OPTS[i]%%:*}"
       if [ $i -eq $SEL ]; then
-        echo -e "  ${H} > ${label} ${N}"
+        printf "  ${H} > %-56s${N}\n" "$label"
       else
-        echo -e "    ${D}${label}${N}"
+        printf "    ${D}%-56s${N}\n" "$label"
       fi
     done
   }
 
   clear
   header
-  echo -e "  SELECT YOUR AI ASSISTANT"
+  echo -e "  ${W}SELECT YOUR AI ASSISTANT${N}"
   echo -e "  ${D}Use arrow keys to navigate, Enter to confirm.${N}"
   echo ""
   tput civis 2>/dev/null || true
-  MENU_TOP=$(tput lines 2>/dev/null || echo 10)
-  MENU_TOP=$(( $(tput cuu 0 2>/dev/null; tput lines 2>/dev/null || echo 24) ))
-  # Save cursor position via ANSI
   draw_menu
 
   while true; do
@@ -57,26 +57,27 @@ if [ -z "$ASSISTANT" ]; then
         '[A') SEL=$(( (SEL - 1 + NUM) % NUM )) ;;
         '[B') SEL=$(( (SEL + 1) % NUM )) ;;
       esac
-    elif [[ $key == "" ]]; then
-      break
-    else
-      continue
+    elif [[ $key == "" ]]; then break
+    else continue
     fi
     printf "\033[${NUM}A"
     draw_menu
   done
-
   tput cnorm 2>/dev/null || true
   ASSISTANT="${OPTS[$SEL]#*:}"
 fi
 
+# ── Deploy (NO clear — avoids flash) ──
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
-clear
-header
-echo -e "  ${D}TARGET  ${TARGET_DIR}${N}"
-echo -e "  ${D}ADAPTER ${ASSISTANT^^}${N}"
+echo ""
+echo ""
+echo -e "  ${DC}----------------------------------------------------------------${N}"
+echo -e "  ${W}DEPLOYING${N}"
+echo -e "  ${DC}----------------------------------------------------------------${N}"
+echo -e "  ${D}Target   ${TARGET_DIR}${N}"
+echo -e "  ${D}Adapter  ${ASSISTANT^^}${N}"
 echo ""
 
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -117,13 +118,17 @@ esac
 
 TOTAL=$((${#FILES[@]} + 1)); STEP=0
 
-progress() {
+show_bar() {
   local pct=$(($1 * 100 / $2)) w=40
-  local f=$((pct * w / 100)) e=$((w - f))
-  local bar=""
-  for ((i=0; i<f; i++)); do bar+="\xe2\x96\x88"; done
-  for ((i=0; i<e; i++)); do bar+="\xe2\x96\x91"; done
-  printf "\r  ${C}${bar}  %3d%%  %s${N}\033[K" "$pct" "$3"
+  local f=$((pct * w / 100))
+  local bar="" edge="" empty=$((w - f))
+  for ((i=0; i<f; i++)); do bar+="$BF"; done
+  if [ $f -gt 0 ] && [ $f -lt $w ]; then edge="$BE"; empty=$((empty - 1)); fi
+  bar+="$edge"
+  for ((i=0; i<empty; i++)); do bar+="$BL"; done
+  local s="${SPIN[$((SI % 4))]}"
+  SI=$((SI + 1))
+  printf "\r  ${C}%s  %s  %3d%%   %-24s${N}\033[K" "$s" "$bar" "$pct" "$3"
 }
 
 fetch() {
@@ -133,36 +138,42 @@ fetch() {
   else curl -fsSL "$RAW/$1" -o "$dest"; fi
 }
 
+tput civis 2>/dev/null || true
 for f in "${FILES[@]}"; do
   STEP=$((STEP + 1))
-  progress $STEP $TOTAL "$(basename "$f")"
+  show_bar $STEP $TOTAL "$(basename "$f")"
   fetch "$f"
 done
 STEP=$((STEP + 1))
-progress $STEP $TOTAL "$AD"
+show_bar $STEP $TOTAL "$AD"
 fetch "$AS" "$AD"
 
+sleep 0.3
 printf "\r\033[K"
+tput cnorm 2>/dev/null || true
 
-echo -e "  [${G}OK${N}] Core Loader        OMNIGATE.md"
-echo -e "  [${G}OK${N}] Context Blueprint  .omnigate/PROJECT-CONTEXT.md"
-echo -e "  [${G}OK${N}] Governance Engine  12 Task-Gated Rules"
-echo -e "  [${G}OK${N}] Reviewer Agents    6 Subagent Reviewers"
-echo -e "  [${G}OK${N}] Assistant Adapter  $AD"
+# ── Results cascade ──
+result() { sleep 0.06; echo -e "  [${G}OK${N}] $(printf '%-20s' "$1") $2"; }
+
+result "Core Loader"       "OMNIGATE.md"
+result "Context Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
+result "Governance Engine"  "12 Task-Gated Rules"
+result "Reviewer Agents"    "6 Subagent Reviewers"
+result "Assistant Adapter"  "$AD"
 
 GI="$TARGET_DIR/.gitignore"
 SH=$'\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json'
 if [ -f "$GI" ]; then
   grep -q "OmniGate AI Secret Protection" "$GI" || echo "$SH" >> "$GI"
 else echo "$SH" | sed '1d' > "$GI"; fi
-echo -e "  [${G}OK${N}] Secret Shielding   .gitignore updated"
+result "Secret Shielding"  ".gitignore updated"
 
 echo ""
 echo -e "  ${D}================================================================${N}"
 echo -e "  ${G}   INSTALLATION COMPLETE${N}"
 echo -e "  ${D}================================================================${N}"
 echo ""
-echo -e "  Next:"
+echo -e "  ${W}Next:${N}"
 echo -e "    ${D}1. Review .omnigate/PROJECT-CONTEXT.md${N}"
 echo -e "    ${D}2. Start coding with your AI assistant${N}"
 echo ""

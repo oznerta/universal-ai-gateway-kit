@@ -12,6 +12,12 @@ $Opts = @(
   @{N="Aider";K="aider"}, @{N="Continue.dev";K="continue"}
 )
 
+$B = [string][char]0x2588  # Full block
+$L = [string][char]0x2591  # Light shade
+$E = [string][char]0x2593  # Dark shade (edge shimmer)
+$Spin = @('|','/','-','\')
+$SpinIdx = 0
+
 function Draw-Header {
   Write-Host ""
   Write-Host "  ================================================================" -ForegroundColor DarkCyan
@@ -20,29 +26,26 @@ function Draw-Header {
   Write-Host ""
 }
 
+# ── Menu ──
 if ([string]::IsNullOrEmpty($Assistant)) {
   [Console]::CursorVisible = $false
   $Sel = 0
-
-  function Draw-Menu([int]$S) {
-    for ($i = 0; $i -lt $Opts.Count; $i++) {
-      $label = "    $($Opts[$i].N)"
-      if ($i -eq $S) {
-        Write-Host "  > $($Opts[$i].N)" -ForegroundColor Black -BackgroundColor Cyan
-      } else {
-        Write-Host $label -ForegroundColor DarkGray
-      }
-    }
-  }
-
   Clear-Host
   Draw-Header
   Write-Host "  SELECT YOUR AI ASSISTANT" -ForegroundColor White
   Write-Host "  Use arrow keys to navigate, Enter to confirm." -ForegroundColor DarkGray
   Write-Host ""
   $MenuTop = [Console]::CursorTop
-  Draw-Menu $Sel
 
+  function Draw-Menu([int]$S) {
+    for ($i = 0; $i -lt $Opts.Count; $i++) {
+      $pad = $Opts[$i].N.PadRight(56)
+      if ($i -eq $S) { Write-Host "  > $pad" -ForegroundColor Black -BackgroundColor Cyan }
+      else { Write-Host "    $pad" -ForegroundColor DarkGray }
+    }
+  }
+
+  Draw-Menu $Sel
   while ($true) {
     $k = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
     if ($k.VirtualKeyCode -eq 38) { $Sel = ($Sel - 1 + $Opts.Count) % $Opts.Count }
@@ -52,16 +55,18 @@ if ([string]::IsNullOrEmpty($Assistant)) {
     [Console]::SetCursorPosition(0, $MenuTop)
     Draw-Menu $Sel
   }
-
   [Console]::CursorVisible = $true
   $Assistant = $Opts[$Sel].K
 }
 
-# --- Deploy ---
-Clear-Host
-Draw-Header
-Write-Host "  TARGET  $TargetDir" -ForegroundColor DarkGray
-Write-Host "  ADAPTER $($Assistant.ToUpper())" -ForegroundColor DarkGray
+# ── Deploy phase (NO Clear-Host — avoids flash) ──
+Write-Host ""
+Write-Host ""
+Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
+Write-Host "  DEPLOYING" -ForegroundColor White
+Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
+Write-Host "  Target   $TargetDir" -ForegroundColor DarkGray
+Write-Host "  Adapter  $($Assistant.ToUpper())" -ForegroundColor DarkGray
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
@@ -100,46 +105,59 @@ $Adapter = switch ($Assistant.ToLower()) {
   default    { @{S="adapters/antigravity/AGENTS.md";D="AGENTS.md"} }
 }
 
-$Total = $Files.Count + 1
-$Step = 0
+$Total = $Files.Count + 1; $Step = 0
 
-function Show-Progress([int]$S, [int]$T, [string]$L) {
+function Show-Bar([int]$S, [int]$T, [string]$Label) {
   $pct = [int]($S * 100 / $T)
-  $w = 40
-  $f = [int]($pct * $w / 100)
-  $bar = ([char]0x2588).ToString() * $f + ([char]0x2591).ToString() * ($w - $f)
-  $msg = "`r  $bar  $pct%  $L"
-  Write-Host $msg.PadRight(78) -NoNewline -ForegroundColor Cyan
+  $w = 40; $f = [int]($pct * $w / 100)
+  $edge = if ($f -gt 0 -and $f -lt $w) { $E } else { "" }
+  $empty = [Math]::Max(0, $w - $f - $edge.Length)
+  $bar = ($B * $f) + $edge + ($L * $empty)
+  $s = $Spin[$Script:SpinIdx % 4]; $Script:SpinIdx++
+  $line = "  $s  $bar  $($pct.ToString().PadLeft(3))%   $Label"
+  Write-Host "`r$($line.PadRight(78))" -NoNewline -ForegroundColor Cyan
 }
 
-function Get-File([string]$Rel, [string]$Dest = $Rel) {
+function Fetch([string]$Rel, [string]$Dest = $Rel) {
   $dp = Join-Path $TargetDir $Dest
   $dd = Split-Path -Parent $dp
   if (-not (Test-Path $dd)) { New-Item -ItemType Directory -Path $dd -Force | Out-Null }
-  $local = if ($ScriptDir) { Join-Path $ScriptDir $Rel } else { $null }
-  if ($local -and (Test-Path $local)) { Copy-Item $local $dp -Force }
+  $src = if ($ScriptDir) { Join-Path $ScriptDir $Rel } else { $null }
+  if ($src -and (Test-Path $src)) { Copy-Item $src $dp -Force }
   else { Invoke-WebRequest "$Raw/$Rel" -OutFile $dp -UseBasicParsing }
 }
 
+[Console]::CursorVisible = $false
 foreach ($f in $Files) {
   $Step++
-  Show-Progress $Step $Total (Split-Path $f -Leaf)
-  Get-File $f
+  Show-Bar $Step $Total (Split-Path $f -Leaf)
+  Fetch $f
 }
 $Step++
-Show-Progress $Step $Total $Adapter.D
-Get-File $Adapter.S $Adapter.D
+Show-Bar $Step $Total $Adapter.D
+Fetch $Adapter.S $Adapter.D
 
-Write-Host "`r".PadRight(80) -NoNewline
-Write-Host ""
+# Hold 100% briefly so the user sees completion
+Start-Sleep -Milliseconds 300
+Write-Host "`r$(' ' * 80)" -NoNewline
+Write-Host "`r"
+[Console]::CursorVisible = $true
 
-# Results
-$ok = "OK"
-Write-Host "  [$ok] Core Loader        OMNIGATE.md" -ForegroundColor Green
-Write-Host "  [$ok] Context Blueprint  .omnigate/PROJECT-CONTEXT.md" -ForegroundColor Green
-Write-Host "  [$ok] Governance Engine  12 Task-Gated Rules" -ForegroundColor Green
-Write-Host "  [$ok] Reviewer Agents    6 Subagent Reviewers" -ForegroundColor Green
-Write-Host "  [$ok] Assistant Adapter  $($Adapter.D)" -ForegroundColor Green
+# ── Results cascade ──
+$results = @(
+  @{T="Core Loader";V="OMNIGATE.md"},
+  @{T="Context Blueprint";V=".omnigate/PROJECT-CONTEXT.md"},
+  @{T="Governance Engine";V="12 Task-Gated Rules"},
+  @{T="Reviewer Agents";V="6 Subagent Reviewers"},
+  @{T="Assistant Adapter";V=$Adapter.D}
+)
+
+foreach ($r in $results) {
+  Start-Sleep -Milliseconds 60
+  Write-Host "  [" -NoNewline -ForegroundColor DarkGray
+  Write-Host "OK" -NoNewline -ForegroundColor Green
+  Write-Host "] $($r.T.PadRight(20)) $($r.V)" -ForegroundColor Gray
+}
 
 # .gitignore shielding
 $gi = Join-Path $TargetDir ".gitignore"
@@ -147,11 +165,14 @@ $shield = "`n# OmniGate AI Secret Protection`n.env`n.env.*`n*.pem`n*.key`nsecret
 if (Test-Path $gi) {
   if (-not ((Get-Content $gi -Raw) -like "*OmniGate AI Secret Protection*")) { Add-Content $gi $shield }
 } else { Set-Content $gi $shield.Trim() }
-Write-Host "  [$ok] Secret Shielding   .gitignore updated" -ForegroundColor Green
+Start-Sleep -Milliseconds 60
+Write-Host "  [" -NoNewline -ForegroundColor DarkGray
+Write-Host "OK" -NoNewline -ForegroundColor Green
+Write-Host "] Secret Shielding      .gitignore updated" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "  ================================================================" -ForegroundColor DarkCyan
-Write-Host "     INSTALLATION COMPLETE                                      " -ForegroundColor Green
+Write-Host "     INSTALLATION COMPLETE" -ForegroundColor Green
 Write-Host "  ================================================================" -ForegroundColor DarkCyan
 Write-Host ""
 Write-Host "  Next:" -ForegroundColor White

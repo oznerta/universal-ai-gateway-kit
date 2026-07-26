@@ -18,7 +18,7 @@
 #>
 param(
   [string]$TargetDir = ".",
-  [string]$Assistant = "antigravity"
+  [string]$Assistant = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,6 +28,37 @@ if (-not (Test-Path $TargetDir)) {
   New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 }
 $TargetDir = (Resolve-Path $TargetDir).Path
+
+if ([string]::IsNullOrEmpty($Assistant)) {
+  Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
+  Write-Host "  OmniGate AI — Select your AI Assistant" -ForegroundColor Cyan
+  Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
+  Write-Host "  1) Antigravity / Gemini"
+  Write-Host "  2) Claude Code"
+  Write-Host "  3) Cursor"
+  Write-Host "  4) Windsurf"
+  Write-Host "  5) GitHub Copilot"
+  Write-Host "  6) OpenAI Codex CLI"
+  Write-Host "  7) Aider"
+  Write-Host "  8) Continue.dev"
+  Write-Host ""
+  
+  $choice = Read-Host "Select assistant (1-8)"
+  switch ($choice) {
+    "1" { $Assistant = "antigravity" }
+    "2" { $Assistant = "claude" }
+    "3" { $Assistant = "cursor" }
+    "4" { $Assistant = "windsurf" }
+    "5" { $Assistant = "copilot" }
+    "6" { $Assistant = "codex" }
+    "7" { $Assistant = "aider" }
+    "8" { $Assistant = "continue" }
+    default {
+      Write-Host "Invalid choice, defaulting to antigravity." -ForegroundColor Yellow
+      $Assistant = "antigravity"
+    }
+  }
+}
 
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Cyan

@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 TARGET_DIR="."
-ASSISTANT="antigravity"
+ASSISTANT=""
 RAW_BASE="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 while [[ $# -gt 0 ]]; do
@@ -26,6 +26,33 @@ while [[ $# -gt 0 ]]; do
     *) TARGET_DIR="$1"; shift ;;
   esac
 done
+
+if [ -z "$ASSISTANT" ]; then
+  echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+  echo -e "${BLUE}  OmniGate AI — Select your AI Assistant${NC}"
+  echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+  echo "  1) Antigravity / Gemini"
+  echo "  2) Claude Code"
+  echo "  3) Cursor"
+  echo "  4) Windsurf"
+  echo "  5) GitHub Copilot"
+  echo "  6) OpenAI Codex CLI"
+  echo "  7) Aider"
+  echo "  8) Continue.dev"
+  echo ""
+  read -p "Select assistant (1-8): " choice
+  case "$choice" in
+    1) ASSISTANT="antigravity" ;;
+    2) ASSISTANT="claude" ;;
+    3) ASSISTANT="cursor" ;;
+    4) ASSISTANT="windsurf" ;;
+    5) ASSISTANT="copilot" ;;
+    6) ASSISTANT="codex" ;;
+    7) ASSISTANT="aider" ;;
+    8) ASSISTANT="continue" ;;
+    *) echo -e "${YELLOW}Invalid choice, defaulting to antigravity.${NC}"; ASSISTANT="antigravity" ;;
+  esac
+fi
 
 mkdir -p "$TARGET_DIR"
 

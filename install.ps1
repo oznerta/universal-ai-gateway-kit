@@ -15,7 +15,12 @@ $Opts = @(
 $BF = [string][char]0x2588
 $BL = [string][char]0x2591
 $BE = [string][char]0x2593
-$Sp = @(([string][char]0x2502), ([string][char]0x2571), ([string][char]0x2500), ([string][char]0x2572))
+$Sp = @("/", "-", "\", "|")
+
+function Safe-CursorVisible([bool]$v) { try { [Console]::CursorVisible = $v } catch {} }
+function Safe-Clear { try { Clear-Host } catch {} }
+function Safe-GetTop { try { return [Console]::CursorTop } catch { return 0 } }
+function Safe-SetPos([int]$x, [int]$y) { try { [Console]::SetCursorPosition($x, $y) } catch {} }
 
 function Draw-Header {
   Write-Host ""
@@ -25,16 +30,16 @@ function Draw-Header {
   Write-Host ""
 }
 
-# ── Menu ──
+# ── Assistant Selection Menu ──
 if ([string]::IsNullOrEmpty($Assistant)) {
-  [Console]::CursorVisible = $false
+  Safe-CursorVisible $false
   $Sel = 0
-  Clear-Host
+  Safe-Clear
   Draw-Header
   Write-Host "  SELECT YOUR AI ASSISTANT" -ForegroundColor White
   Write-Host "  Use arrow keys to navigate, Enter to confirm." -ForegroundColor DarkGray
   Write-Host ""
-  $MenuTop = [Console]::CursorTop
+  $MenuTop = Safe-GetTop
 
   function Draw-Menu([int]$S) {
     for ($i = 0; $i -lt $Opts.Count; $i++) {
@@ -46,19 +51,24 @@ if ([string]::IsNullOrEmpty($Assistant)) {
 
   Draw-Menu $Sel
   while ($true) {
-    $k = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    if ($k.VirtualKeyCode -eq 38) { $Sel = ($Sel - 1 + $Opts.Count) % $Opts.Count }
-    elseif ($k.VirtualKeyCode -eq 40) { $Sel = ($Sel + 1) % $Opts.Count }
-    elseif ($k.VirtualKeyCode -eq 13) { break }
-    else { continue }
-    [Console]::SetCursorPosition(0, $MenuTop)
-    Draw-Menu $Sel
+    try {
+      $k = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+      if ($k.VirtualKeyCode -eq 38) { $Sel = ($Sel - 1 + $Opts.Count) % $Opts.Count }
+      elseif ($k.VirtualKeyCode -eq 40) { $Sel = ($Sel + 1) % $Opts.Count }
+      elseif ($k.VirtualKeyCode -eq 13) { break }
+      else { continue }
+      Safe-SetPos 0 $MenuTop
+      Draw-Menu $Sel
+    } catch {
+      $Sel = 0
+      break
+    }
   }
-  [Console]::CursorVisible = $true
+  Safe-CursorVisible $true
   $Assistant = $Opts[$Sel].K
 }
 
-# ── Deploy (no Clear-Host here — prevents flash) ──
+# ── Deploy phase ──
 Write-Host ""
 Write-Host ""
 Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
@@ -104,74 +114,101 @@ $Adapter = switch ($Assistant.ToLower()) {
   default    { @{S="adapters/antigravity/AGENTS.md";D="AGENTS.md"} }
 }
 
-$Total = $Files.Count + 1
-$Step = 0
+$TotalSteps = $Files.Count + 1
+$CurrentStep = 0
 
 function Show-Bar {
-  param([int]$S, [int]$T, [string]$Label)
-  $pct = [int]($S * 100 / $T)
-  $w = 40
-  $f = [int]($pct * $w / 100)
-  $edge = ""
-  $eLen = 0
-  if ($f -gt 0 -and $f -lt $w) { $edge = $BE; $eLen = 1 }
-  $empty = $w - $f - $eLen
-  if ($empty -lt 0) { $empty = 0 }
-  $bar = ($BF * $f) + $edge + ($BL * $empty)
-  $spin = $Sp[$S % 4]
+  param(
+    [int]$StepNum,
+    [int]$MaxSteps,
+    [string]$Label
+  )
+  if ($MaxSteps -le 0) { $MaxSteps = 1 }
+  $pct = [int]($StepNum * 100 / $MaxSteps)
+  $w = 36
+  $filledCount = [int]($pct * $w / 100)
+  $edgeChar = ""
+  $edgeLen = 0
+  if ($filledCount -gt 0 -and $filledCount -lt $w) {
+    $edgeChar = $BE
+    $edgeLen = 1
+  }
+  $emptyCount = $w - $filledCount - $edgeLen
+  if ($emptyCount -lt 0) { $emptyCount = 0 }
+
+  $bar = ($BF * $filledCount) + $edgeChar + ($BL * $emptyCount)
+  $spinnerChar = $Sp[$StepNum % 4]
   $pctStr = $pct.ToString().PadLeft(3)
-  $line = "  $spin  $bar  $pctStr%   $Label"
-  Write-Host ("`r" + $line.PadRight(78)) -NoNewline -ForegroundColor Cyan
+
+  $line = "  $spinnerChar  $bar  $pctStr%   $Label"
+  try {
+    Write-Host ("`r" + $line.PadRight(76)) -NoNewline -ForegroundColor Cyan
+  } catch {
+    Write-Host "  [$StepNum/$MaxSteps] $Label" -ForegroundColor Cyan
+  }
 }
 
-function Fetch {
-  param([string]$Rel, [string]$Dest)
-  if ([string]::IsNullOrEmpty($Dest)) { $Dest = $Rel }
-  $dp = Join-Path $TargetDir $Dest
+function Fetch-File {
+  param(
+    [string]$RelPath,
+    [string]$DestRelPath
+  )
+  if ([string]::IsNullOrEmpty($DestRelPath)) { $DestRelPath = $RelPath }
+  $dp = Join-Path $TargetDir $DestRelPath
   $dd = Split-Path -Parent $dp
   if (-not (Test-Path $dd)) { New-Item -ItemType Directory -Path $dd -Force | Out-Null }
   $src = $null
-  if ($ScriptDir) { $src = Join-Path $ScriptDir $Rel }
-  if ($src -and (Test-Path $src)) { Copy-Item $src $dp -Force }
-  else { Invoke-WebRequest "$Raw/$Rel" -OutFile $dp -UseBasicParsing }
+  if ($ScriptDir) { $src = Join-Path $ScriptDir $RelPath }
+  if ($src -and (Test-Path $src)) {
+    Copy-Item $src $dp -Force
+  } else {
+    Invoke-WebRequest "$Raw/$RelPath" -OutFile $dp -UseBasicParsing
+  }
 }
 
-[Console]::CursorVisible = $false
-foreach ($f in $Files) {
-  $Step++
-  Show-Bar $Step $Total (Split-Path $f -Leaf)
-  Fetch $f
+Safe-CursorVisible $false
+foreach ($fItem in $Files) {
+  $CurrentStep++
+  $leafName = Split-Path $fItem -Leaf
+  Show-Bar -StepNum $CurrentStep -MaxSteps $TotalSteps -Label $leafName
+  Fetch-File -RelPath $fItem -DestRelPath $fItem
 }
-$Step++
-Show-Bar $Step $Total $Adapter.D
-Fetch $Adapter.S $Adapter.D
+$CurrentStep++
+Show-Bar -StepNum $CurrentStep -MaxSteps $TotalSteps -Label $Adapter.D
+Fetch-File -RelPath $Adapter.S -DestRelPath $Adapter.D
 
-Start-Sleep -Milliseconds 400
-Write-Host ("`r" + (" " * 80)) -NoNewline
-Write-Host "`r"
-[Console]::CursorVisible = $true
+Start-Sleep -Milliseconds 300
+try { Write-Host ("`r" + (" " * 78)) -NoNewline } catch {}
+try { Write-Host "`r" } catch {}
+Safe-CursorVisible $true
 
-# ── Cascade results ──
-function Show-Ok([string]$Title, [string]$Value) {
-  Start-Sleep -Milliseconds 70
+# ── Cascade Results ──
+function Show-Ok {
+  param([string]$Title, [string]$Value)
+  Start-Sleep -Milliseconds 60
   Write-Host "  [" -NoNewline -ForegroundColor DarkGray
   Write-Host "OK" -NoNewline -ForegroundColor Green
   Write-Host "] $($Title.PadRight(20)) $Value" -ForegroundColor Gray
 }
 
-Show-Ok "Core Loader"       "OMNIGATE.md"
-Show-Ok "Context Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
-Show-Ok "Governance Engine"  "12 Task-Gated Rules"
-Show-Ok "Reviewer Agents"    "6 Subagent Reviewers"
-Show-Ok "Assistant Adapter"  $Adapter.D
+Show-Ok -Title "Core Loader"       -Value "OMNIGATE.md"
+Show-Ok -Title "Context Blueprint"  -Value ".omnigate/PROJECT-CONTEXT.md"
+Show-Ok -Title "Governance Engine"  -Value "12 Task-Gated Rules"
+Show-Ok -Title "Reviewer Agents"    -Value "6 Subagent Reviewers"
+Show-Ok -Title "Assistant Adapter"  -Value $Adapter.D
 
 # .gitignore shielding
 $gi = Join-Path $TargetDir ".gitignore"
 $shield = "`n# OmniGate AI Secret Protection`n.env`n.env.*`n*.pem`n*.key`nsecrets.*`ncredentials.json`n.mcp.json"
 if (Test-Path $gi) {
-  if (-not ((Get-Content $gi -Raw) -like "*OmniGate AI Secret Protection*")) { Add-Content $gi $shield }
-} else { Set-Content $gi $shield.Trim() }
-Show-Ok "Secret Shielding"   ".gitignore updated"
+  $existingContent = Get-Content $gi -Raw
+  if ($existingContent -notlike "*OmniGate AI Secret Protection*") {
+    Add-Content $gi $shield
+  }
+} else {
+  Set-Content $gi $shield.Trim()
+}
+Show-Ok -Title "Secret Shielding" -Value ".gitignore updated"
 
 Write-Host ""
 Write-Host "  ================================================================" -ForegroundColor DarkCyan

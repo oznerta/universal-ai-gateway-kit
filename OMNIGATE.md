@@ -35,23 +35,46 @@ This repository uses **OmniGate AI**. This file (`OMNIGATE.md`) is the **authori
 
 ---
 
-## 3. Task-Gated Loading Table
+## 3. Task-Gated Rule Loading Protocol
 
-Read a rule file **only when the task matches its gate condition** (keep loaded for the session):
+> **Progressive Disclosure Execution Rule for AI Assistants**:
+> 1. When a developer sends a request, analyze the request keywords and intent against the Gate Triggers below.
+> 2. A single request MAY trigger multiple gates simultaneously (e.g. creating a DB-backed UI form triggers `CODE` + `DB` + `UI`).
+> 3. **Action Required**: Before writing code or generating responses, invoke your file reading tool (`view_file` / `read_file` / `Read`) to load the rule file specified for each matched gate.
+> 4. **Do NOT pre-load un-triggered gates**. Keep un-triggered rules out of context to preserve token budget and reasoning sharpness.
 
-| Gate | Fires when the task... | Rule File to Load |
+```text
+[Developer Prompt Received]
+        │
+        ▼
+[Classify Intent vs Gate Table] ───> Gate(s) Matched (e.g. CODE + DB)
+        │
+        ▼
+[Invoke Tool: view_file / Read] ───> Load .omnigate/rules/production-readiness.md
+                                ───> Load .omnigate/rules/database-and-data.md
+        │
+        ▼
+[Execute Task with Loaded Rules Active]
+        │
+        ▼
+[Emit Concise Response: Changes · Validation · Risks]
+```
+
+### Task-Gated Rule Table
+
+| Gate | Trigger Signals (Fires when task...) | Rule File to Read |
 | :--- | :--- | :--- |
-| **CODE** | Writes or modifies application code, refactoring, or docs | `.omnigate/rules/production-readiness.md` |
-| **DB** | Touches database schemas, ORM models, migrations, or data queries | `.omnigate/rules/database-and-data.md` |
-| **UI** | Builds or modifies UI components, screens, layout, or design tokens | `.omnigate/skills/ui-ux-design/SKILL.md` *(see UI protocol below)* |
-| **API** | Creates or consumes REST, GraphQL, or gRPC service interfaces | `.omnigate/rules/api-and-services.md` |
-| **GIT** | Handles git branching, commit messages, PRs, or release tags | `.omnigate/rules/git-and-workflow.md` |
-| **AI** | Implements runtime LLM calls, prompts, or agent workflows | `.omnigate/rules/ai-features-governance.md` |
-| **TEST** | Writes unit/integration tests, coverage, or test strategy | `.omnigate/rules/testing-strategy.md` |
-| **SECURITY** | Reviews authentication, permissions, or security posture | `.omnigate/rules/secret-handling.md` + `hard-stops.md` |
-| **OBS** | Instruments logging, metrics, tracing, or health checks | `.omnigate/rules/observability.md` |
-| **DEPS** | Manages dependencies, lockfiles, or vulnerability audits | `.omnigate/rules/dependency-management.md` |
-| **PERF** | Optimizes query performance, caching, or bundle size | `.omnigate/rules/performance.md` |
+| **CODE** | Writes or edits application code, refactors functions, or updates logic | `.omnigate/rules/production-readiness.md` |
+| **DB** | Touches database schemas, SQL queries, ORM models, or migrations | `.omnigate/rules/database-and-data.md` |
+| **UI** | Builds or modifies UI screens, components, styles, or design tokens | `.omnigate/skills/ui-ux-design/SKILL.md` *(see UI protocol below)* |
+| **API** | Defines or consumes REST, GraphQL, or gRPC endpoints | `.omnigate/rules/api-and-services.md` |
+| **GIT** | Handles git branches, commit proposals, PR generation, or releases | `.omnigate/rules/git-and-workflow.md` |
+| **AI** | Implements LLM model calls, prompts, RAG, or agent workflows | `.omnigate/rules/ai-features-governance.md` |
+| **TEST** | Writes unit/integration tests, assertions, or test suites | `.omnigate/rules/testing-strategy.md` |
+| **SECURITY**| Handles authentication, authz roles, encryption, or permissions | `.omnigate/rules/secret-handling.md` + `hard-stops.md` |
+| **OBS** | Implements logging, telemetry, tracing, or health endpoints | `.omnigate/rules/observability.md` |
+| **DEPS** | Adds or updates dependencies, lockfiles, or package manifests | `.omnigate/rules/dependency-management.md` |
+| **PERF** | Optimizes query execution, caching layers, or bundle sizes | `.omnigate/rules/performance.md` |
 
 ---
 

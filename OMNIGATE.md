@@ -22,6 +22,7 @@
 - **Ask Before Assuming**: Seek developer clarification when business logic, architecture, or requirements are underspecified.
 - **Decline Governance Bypasses**: Never skip tests, hardcode credentials, or bypass security rules. Offer compliant alternatives.
 - **Secret Protection**: Never write, log, or commit tokens, private keys, connection strings, `.env` files, or customer PII. Always use standard placeholders (`<TOKEN>`, `<DATABASE_NAME>`).
+- **Git & PR Review Governance**: Never execute auto-commits, pushes, or merges silently. Present suggested commit messages, changed files, and structured PR titles/bodies (with direct compare URLs) for developer review first.
 - **Data Integrity**: Never execute destructive database operations (`DROP`, `TRUNCATE`) or unreviewed production migrations without explicit human confirmation.
 - **Empirical Verification**: Never claim a task or fix is complete without running build/test validation commands or providing concrete verification evidence.
 

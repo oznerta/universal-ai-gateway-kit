@@ -6,6 +6,7 @@ Quick index of non-negotiable stops. If you hit any of these, **stop and ask the
 | :--- | :--- |
 | Proceed past ambiguous business logic or stack requirements on a guess instead of asking | `.omnigate/rules/production-readiness.md` |
 | Add a secret, token, API key, credential, or full connection string to source code or git commits | `.omnigate/rules/secret-handling.md` |
+| Execute `git commit`, `git push`, `git merge`, or PR creation without presenting proposed commit messages, diff summaries, or PR links for developer review first | `.omnigate/rules/git-and-workflow.md` |
 | Execute destructive DDL (`DROP TABLE`, `TRUNCATE`) or run live database migrations on production without explicit approval | `.omnigate/rules/database-and-data.md` |
 | Change production deployment configs, infrastructure, authz, or host settings without explicit developer approval | `.omnigate/rules/git-and-workflow.md` |
 | Place real production PII or customer data in non-production environments, unit tests, or prompt context | `.omnigate/rules/secret-handling.md` |

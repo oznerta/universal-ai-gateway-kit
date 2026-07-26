@@ -1,5 +1,6 @@
 param([string]$TargetDir = ".", [string]$Assistant = "")
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 $Raw = "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 if (-not (Test-Path $TargetDir)) { New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null }
@@ -16,7 +17,7 @@ $Opts = @(
   @{ N = "Continue.dev";         K = "continue";    D = "Open-Source IDE Extension Protocol" }
 )
 
-# 100% Safe Pure 7-Bit ASCII + Char Hex Variables for PS 5.1 and PS 7+
+# 100% Safe 7-Bit ASCII Escapes & Block Casting
 $E = [char]27
 $R = "$E`[0m"
 $B = "$E`[1m"
@@ -44,20 +45,25 @@ $cV  = [string][char]0x2502
 $cPlay = [string][char]0x25B6
 $cArrow = [string][char]0x00BB
 
-$BlockFull  = [string][char]0x2588
+$X = [string][char]0x2588  # Full Block for Huge Font
 $BlockDark  = [string][char]0x2593
 $BlockLight = [string][char]0x2591
 $SpinChars  = @("|", "/", "-", "\")
 
 function Print-Header {
-  $bar62 = $cH * 62
+  $bar = $cH * 66
   Write-Host ""
-  Write-Host "  $BC$cTL$bar62$cTR$R"
-  Write-Host "  $BC$cV$R                                                              $BC$cV$R"
-  Write-Host "  $BC$cV$R   $BM$B O M N I G A T E   A I$R   $D//$R   $C$B UNIVERSAL GOVERNANCE ENGINE$R  $BC$cV$R"
-  Write-Host "  $BC$cV$R   $D Autonomous Policy, Secret Shielding & Persona Gate v1.0 $R  $BC$cV$R"
-  Write-Host "  $BC$cV$R                                                              $BC$cV$R"
-  Write-Host "  $BC$cBL$bar62$cBR$R"
+  Write-Host "  $BC$cTL$bar$cTR$R"
+  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X$X$X$X $X   $X $X$X$X $X$X$X$X  $X$X$X  █████ █████   $X$X$X  $X$X$X $R  $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X $X $X$X  $X  $X  $X    $X   $X   $X $X      $X   $X  $X  $R  $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X █ $X █ $X$X  $X  $X  $X █  $X$X$X$X$X   $X   ████   $X$X$X$X$X  $X  $R  $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B $X   $X  $X   $X █  $X$X  $X  $X  $X  $X   $X   $X   $X      $X   $X  $X  $R  $BC$cV$R"
+  Write-Host "  $BC$cV$R  $BM$B  $X$X$X   $X   $X █   $X $X$X$X $X$X$X$X  $X   $X   $X   █████  $X   $X $X$X$X$R  $BC$cV$R"
+  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
+  Write-Host "  $BC$cV$R    $D---$R $C$B UNIVERSAL GOVERNANCE SYSTEM $R $D//$R $Y$B v1.0.0 $R $D---$R     $BC$cV$R"
+  Write-Host "  $BC$cV$R                                                                  $BC$cV$R"
+  Write-Host "  $BC$cBL$bar$cBR$R"
   Write-Host ""
 }
 
@@ -109,11 +115,11 @@ if ([string]::IsNullOrEmpty($Assistant)) {
 }
 
 # ── Deployment Sequence ──
-$bar62 = $cH * 62
+$bar = $cH * 66
 Write-Host ""
-Write-Host "  $BC$bar62$R"
+Write-Host "  $BC$bar$R"
 Write-Host "  $BM$B DEPLOYING OMNIGATE AI GOVERNANCE MATRIX $R"
-Write-Host "  $BC$bar62$R"
+Write-Host "  $BC$bar$R"
 Write-Host "  $D Target Directory :$R $W$TargetDir$R"
 Write-Host "  $D Selected Adapter :$R $BC$B$($Assistant.ToUpper())$R"
 Write-Host ""
@@ -172,7 +178,7 @@ function Render-Progress {
   }
   if ($empty -lt 0) { $empty = 0 }
 
-  $barStr = ($BlockFull * $filled) + $edge + ($BlockLight * $empty)
+  $barStr = ($X * $filled) + $edge + ($BlockLight * $empty)
   $spin = $SpinChars[$StepNum % $SpinChars.Count]
   $pctStr = $pct.ToString().PadLeft(3)
 
@@ -239,11 +245,11 @@ foreach ($comp in $Components) {
   Write-Host "  $BC`[$BG`+$BC`]$R $W$namePadded$R $D$cArrow$R $BC$valPadded$R"
 }
 
-$box62 = $cH * 62
+$box66 = $cH * 66
 Write-Host ""
-Write-Host "  $BG$cTL$box62$cTR$R"
-Write-Host "  $BG$cV  $W$B GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING  $R$BG$cV$R"
-Write-Host "  $BG$cBL$box62$cBR$R"
+Write-Host "  $BG$cTL$box66$cTR$R"
+Write-Host "  $BG$cV  $W$B GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING    $R$BG$cV$R"
+Write-Host "  $BG$cBL$box66$cBR$R"
 Write-Host ""
 Write-Host "  $W$B Next Steps:$R"
 Write-Host "    $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W to verify your stack.$R"

@@ -4,7 +4,8 @@
   "description": "Universal, zero-dependency AI agent governance framework for Claude, Cursor, Windsurf, Antigravity, Copilot, Codex, Aider, and Continue.",
   "bin": {
     "omnigate-ai": "./bin/cli.js",
-    "omnigate": "./bin/cli.js"
+    "omnigate": "./bin/cli.js",
+    "universal-ai-gateway-kit": "./bin/cli.js"
   },
   "scripts": {
     "test": "node bin/cli.js --assistant antigravity ./tmp-test"

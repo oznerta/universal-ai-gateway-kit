@@ -121,22 +121,14 @@ OMNIGATE.md                     ← Master Authoritative Loader (v1.0.0)
 
 See [QUICKSTART.md](QUICKSTART.md) for full instructions.
 
-### Option 1: PowerShell One-Liner (Windows Native — Recommended)
-Open PowerShell in your project folder and run:
-
+### Option 1: PowerShell (Windows — Recommended)
 ```powershell
 irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
 ```
 
-### Option 2: Bash (macOS / Linux Native)
+### Option 2: Bash (macOS / Linux / Git Bash)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
-```
-
-### Option 3: `npx` (macOS / Linux Node Environments)
-*(Note: Not recommended for Windows CMD/PowerShell due to executable wrapper limitations)*
-```bash
-npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
+curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.sh | bash
 ```
 
 ---

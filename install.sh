@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────────
 # OmniGate AI — One-Line Installer (Bash)
-#
-# Usage:
-#   npx omnigate-ai --assistant antigravity
-#   OR
-#   curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
 # ──────────────────────────────────────────────────────────────
 set -euo pipefail
 
-RED='\033[0;31m'
+BOLD='\033[1m'
+CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
+GRAY='\033[0;90m'
 NC='\033[0m'
 
 TARGET_DIR="."
@@ -28,19 +24,22 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [ -z "$ASSISTANT" ]; then
-  echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-  echo -e "${BLUE}  OmniGate AI — Select your AI Assistant${NC}"
-  echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-  echo "  1) Antigravity / Gemini"
-  echo "  2) Claude Code"
-  echo "  3) Cursor"
-  echo "  4) Windsurf"
-  echo "  5) GitHub Copilot"
-  echo "  6) OpenAI Codex CLI"
-  echo "  7) Aider"
-  echo "  8) Continue.dev"
   echo ""
-  read -p "Select assistant (1-8): " choice
+  echo -e "${CYAN}┌──────────────────────────────────────────────────────────┐${NC}"
+  echo -e "${CYAN}│  ⚡ OMNIGATE AI — Universal AI Governance Engine (v1.0.0) │${NC}"
+  echo -e "${CYAN}└──────────────────────────────────────────────────────────┘${NC}"
+  echo ""
+  echo -e "${YELLOW}  Select your AI Assistant adapter:${NC}"
+  echo -e "    [1] ✨ Antigravity / Gemini"
+  echo -e "    [2] 🤖 Claude Code"
+  echo -e "    [3] 🎯 Cursor"
+  echo -e "    [4] 🌊 Windsurf"
+  echo -e "    [5] 🐙 GitHub Copilot"
+  echo -e "    [6] ⚡ OpenAI Codex CLI"
+  echo -e "    [7] 🐍 Aider"
+  echo -e "    [8] 🔄 Continue.dev"
+  echo ""
+  read -p "  Choose option [1-8] (default: 1): " choice
   case "$choice" in
     1) ASSISTANT="antigravity" ;;
     2) ASSISTANT="claude" ;;
@@ -50,15 +49,18 @@ if [ -z "$ASSISTANT" ]; then
     6) ASSISTANT="codex" ;;
     7) ASSISTANT="aider" ;;
     8) ASSISTANT="continue" ;;
-    *) echo -e "${YELLOW}Invalid choice, defaulting to antigravity.${NC}"; ASSISTANT="antigravity" ;;
+    *) ASSISTANT="antigravity" ;;
   esac
 fi
 
 mkdir -p "$TARGET_DIR"
+TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
-echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${BLUE}  OmniGate AI — Installing to: ${TARGET_DIR}${NC}"
-echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
+echo ""
+echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
+echo -e " ${CYAN}🚀 Deploying OmniGate AI to:${NC} ${TARGET_DIR}"
+echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
+echo ""
 
 fetch_file() {
   local rel="$1"
@@ -70,7 +72,7 @@ fetch_file() {
   else
     curl -fsSL "$RAW_BASE/$rel" -o "$dest"
   fi
-  echo -e "  ${GREEN}COPY${NC}  $rel"
+  echo -e "  [${GREEN}✔${NC}] ${GRAY}$rel${NC}"
 }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -102,30 +104,36 @@ for file in "${FILES[@]}"; do
   fetch_file "$file"
 done
 
-# Copy adapter
-case "$ASSISTANT" in
-  claude) fetch_file "adapters/claude/CLAUDE.md" && mv "$TARGET_DIR/adapters/claude/CLAUDE.md" "$TARGET_DIR/CLAUDE.md" && rmdir "$TARGET_DIR/adapters/claude" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  cursor) fetch_file "adapters/cursor/.cursorrules" && mv "$TARGET_DIR/adapters/cursor/.cursorrules" "$TARGET_DIR/.cursorrules" && rmdir "$TARGET_DIR/adapters/cursor" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  windsurf) fetch_file "adapters/windsurf/.windsurfrules" && mv "$TARGET_DIR/adapters/windsurf/.windsurfrules" "$TARGET_DIR/.windsurfrules" && rmdir "$TARGET_DIR/adapters/windsurf" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  copilot) fetch_file "adapters/copilot/.github/copilot-instructions.md" && mkdir -p "$TARGET_DIR/.github" && mv "$TARGET_DIR/adapters/copilot/.github/copilot-instructions.md" "$TARGET_DIR/.github/copilot-instructions.md" && rm -rf "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  codex) fetch_file "adapters/codex/CODEX.md" && mv "$TARGET_DIR/adapters/codex/CODEX.md" "$TARGET_DIR/CODEX.md" && rmdir "$TARGET_DIR/adapters/codex" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  aider) fetch_file "adapters/aider/.aider.conf.yml" && mv "$TARGET_DIR/adapters/aider/.aider.conf.yml" "$TARGET_DIR/.aider.conf.yml" && rmdir "$TARGET_DIR/adapters/aider" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  continue) fetch_file "adapters/continue/.continuerules" && mv "$TARGET_DIR/adapters/continue/.continuerules" "$TARGET_DIR/.continuerules" && rmdir "$TARGET_DIR/adapters/continue" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
-  *) fetch_file "adapters/antigravity/AGENTS.md" && mv "$TARGET_DIR/adapters/antigravity/AGENTS.md" "$TARGET_DIR/AGENTS.md" && rmdir "$TARGET_DIR/adapters/antigravity" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
+# Fetch adapter
+case "${ASSISTANT,,}" in
+  claude)   fetch_file "adapters/claude/CLAUDE.md" "CLAUDE.md" ;;
+  cursor)   fetch_file "adapters/cursor/.cursorrules" ".cursorrules" ;;
+  windsurf) fetch_file "adapters/windsurf/.windsurfrules" ".windsurfrules" ;;
+  copilot)  fetch_file "adapters/copilot/.github/copilot-instructions.md" ".github/copilot-instructions.md" ;;
+  codex)    fetch_file "adapters/codex/CODEX.md" "CODEX.md" ;;
+  aider)    fetch_file "adapters/aider/.aider.conf.yml" ".aider.conf.yml" ;;
+  continue) fetch_file "adapters/continue/.continuerules" ".continuerules" ;;
+  *)        fetch_file "adapters/antigravity/AGENTS.md" "AGENTS.md" ;;
 esac
 
-# 3. Secret Shielding (.gitignore)
-GITIGNORE_FILE="$TARGET_DIR/.gitignore"
-if [ -f "$GITIGNORE_FILE" ]; then
-  if ! grep -q "OmniGate AI Secret Protection" "$GITIGNORE_FILE"; then
-    printf "\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json\n" >> "$GITIGNORE_FILE"
-    echo -e "  ${GREEN}SHIELD${NC} Appended secret protection rules to .gitignore"
+# Secret Shielding (.gitignore)
+GITIGNORE="$TARGET_DIR/.gitignore"
+SHIELD=$'\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json'
+
+if [ -f "$GITIGNORE" ]; then
+  if ! grep -q "OmniGate AI Secret Protection" "$GITIGNORE"; then
+    echo "$SHIELD" >> "$GITIGNORE"
   fi
 else
-  printf "# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json\n" > "$GITIGNORE_FILE"
-  echo -e "  ${GREEN}SHIELD${NC} Created .gitignore with secret protection rules"
+  echo "$SHIELD" | sed '1d' > "$GITIGNORE"
 fi
+echo -e "  [${YELLOW}🛡️${NC}] ${GRAY}.gitignore (Secret Shielding Active)${NC}"
 
-echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${GREEN}  OmniGate AI installed successfully!${NC}"
-echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
+echo ""
+echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
+echo -e " ${GREEN}🎉 OmniGate AI successfully installed & ready!${NC}"
+echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
+echo -e " ${YELLOW}💡 Next Steps:${NC}"
+echo -e "    ${GRAY}1. Open .omnigate/PROJECT-CONTEXT.md to verify your tech stack.${NC}"
+echo -e "    ${GRAY}2. Start pair programming with your AI assistant!${NC}"
+echo ""

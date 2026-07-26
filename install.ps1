@@ -1,21 +1,3 @@
-<#
-.SYNOPSIS
-  OmniGate AI — One-Line PowerShell Installer
-
-.DESCRIPTION
-  Downloads and installs OmniGate AI governance files into any project directory.
-
-.PARAMETER TargetDir
-  Target project directory. Default: current directory (.)
-
-.PARAMETER Assistant
-  AI assistant adapter (antigravity, claude, cursor, windsurf, copilot, codex, aider, continue). Default: antigravity.
-
-.EXAMPLE
-  npx omnigate-ai --assistant antigravity
-  OR
-  Invoke-RestMethod -Uri "https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
-#>
 param(
   [string]$TargetDir = ".",
   [string]$Assistant = ""
@@ -30,20 +12,23 @@ if (-not (Test-Path $TargetDir)) {
 $TargetDir = (Resolve-Path $TargetDir).Path
 
 if ([string]::IsNullOrEmpty($Assistant)) {
-  Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
-  Write-Host "  OmniGate AI — Select your AI Assistant" -ForegroundColor Cyan
-  Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
-  Write-Host "  1) Antigravity / Gemini"
-  Write-Host "  2) Claude Code"
-  Write-Host "  3) Cursor"
-  Write-Host "  4) Windsurf"
-  Write-Host "  5) GitHub Copilot"
-  Write-Host "  6) OpenAI Codex CLI"
-  Write-Host "  7) Aider"
-  Write-Host "  8) Continue.dev"
+  Write-Host ""
+  Write-Host "============================================================" -ForegroundColor Cyan
+  Write-Host "  OMNIGATE AI -- Universal AI Governance Engine (v1.0.0)" -ForegroundColor Cyan
+  Write-Host "============================================================" -ForegroundColor Cyan
+  Write-Host ""
+  Write-Host "  Select your AI Assistant adapter:" -ForegroundColor Yellow
+  Write-Host "    [1] Antigravity / Gemini" -ForegroundColor White
+  Write-Host "    [2] Claude Code" -ForegroundColor White
+  Write-Host "    [3] Cursor" -ForegroundColor White
+  Write-Host "    [4] Windsurf" -ForegroundColor White
+  Write-Host "    [5] GitHub Copilot" -ForegroundColor White
+  Write-Host "    [6] OpenAI Codex CLI" -ForegroundColor White
+  Write-Host "    [7] Aider" -ForegroundColor White
+  Write-Host "    [8] Continue.dev" -ForegroundColor White
   Write-Host ""
   
-  $choice = Read-Host "Select assistant (1-8)"
+  $choice = Read-Host "  Choose option [1-8] (default: 1)"
   switch ($choice) {
     "1" { $Assistant = "antigravity" }
     "2" { $Assistant = "claude" }
@@ -53,17 +38,14 @@ if ([string]::IsNullOrEmpty($Assistant)) {
     "6" { $Assistant = "codex" }
     "7" { $Assistant = "aider" }
     "8" { $Assistant = "continue" }
-    default {
-      Write-Host "Invalid choice, defaulting to antigravity." -ForegroundColor Yellow
-      $Assistant = "antigravity"
-    }
+    default { $Assistant = "antigravity" }
   }
 }
 
 Write-Host ""
-Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host "  OmniGate AI -- Installing to: $TargetDir" -ForegroundColor Cyan
-Write-Host "==================================================" -ForegroundColor Cyan
+Write-Host "------------------------------------------------------------" -ForegroundColor DarkGray
+Write-Host " [>] Deploying OmniGate AI to: $TargetDir" -ForegroundColor Cyan
+Write-Host "------------------------------------------------------------" -ForegroundColor DarkGray
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
@@ -84,7 +66,8 @@ function Fetch-GatewayFile {
     Invoke-WebRequest -Uri $Url -OutFile $DestPath -UseBasicParsing
   }
 
-  Write-Host "  COPY  $DestRelPath" -ForegroundColor Green
+  Write-Host "  [OK] " -NoNewline -ForegroundColor Green
+  Write-Host "$DestRelPath" -ForegroundColor Gray
 }
 
 $Files = @(
@@ -134,15 +117,18 @@ if (Test-Path $GitignoreFile) {
   $Content = Get-Content $GitignoreFile -Raw
   if (-not ($Content -like "*OmniGate AI Secret Protection*")) {
     Add-Content -Path $GitignoreFile -Value $ShieldBlock
-    Write-Host "  SHIELD Appended secret protection rules to .gitignore" -ForegroundColor Green
   }
 } else {
   Set-Content -Path $GitignoreFile -Value $ShieldBlock.Trim()
-  Write-Host "  SHIELD Created .gitignore with secret protection rules" -ForegroundColor Green
 }
+Write-Host "  [SHIELD] " -NoNewline -ForegroundColor Yellow
+Write-Host ".gitignore (Secret Protection Active)" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host "  OmniGate AI installed successfully!" -ForegroundColor Green
-Write-Host "==================================================" -ForegroundColor Cyan
+Write-Host "------------------------------------------------------------" -ForegroundColor DarkGray
+Write-Host " [SUCCESS] OmniGate AI installed successfully and ready!" -ForegroundColor Green
+Write-Host "------------------------------------------------------------" -ForegroundColor DarkGray
+Write-Host " Next Steps:" -ForegroundColor Yellow
+Write-Host "   1. Open .omnigate/PROJECT-CONTEXT.md to verify your tech stack." -ForegroundColor Gray
+Write-Host "   2. Start pair programming with your AI assistant!" -ForegroundColor Gray
 Write-Host ""

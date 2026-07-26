@@ -1,4 +1,8 @@
-param([string]$TargetDir = ".", [string]$Assistant = "")
+param(
+  [string]$TargetDir = ".",
+  [string]$Assistant = "",
+  [string]$ProjectType = ""
+)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Raw = "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
@@ -17,6 +21,11 @@ $Opts = @(
   @{ N = "Continue.dev";         K = "continue";    D = "Open-Source IDE Extension Protocol" }
 )
 
+$TypeOpts = @(
+  @{ N = "Existing Codebase (Lean & Fast)"; K = "existing"; D = "Drop-in governance rules & commands for existing projects" },
+  @{ N = "Fresh / New Project (Full Blueprint)";  K = "new";      D = "Full gateway + developer handbook & intake guides" }
+)
+
 # 100% Safe 7-Bit ASCII & Minimalist Colors
 $E = [char]27
 $R = "$E`[0m"
@@ -32,6 +41,7 @@ $Y = "$E`[93m"
 $W = "$E`[97m"
 $HC = "$E`[?25l"
 $SC = "$E`[?25h"
+$Up2 = "$E`[2A"
 $Up8 = "$E`[8A"
 $ClrD = "$E`[0J"
 $Highlight = "$E`[30;46m"
@@ -61,14 +71,14 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   try { Clear-Host } catch {}
   Print-Header
 
-  Write-Host "   $W$B SELECT YOUR AI ASSISTANT ADAPTER $R"
+  Write-Host "   $W$B STEP 1: SELECT YOUR AI ASSISTANT ADAPTER $R"
   Write-Host "   $D Navigate with Up/Down Arrow keys, press Enter.$R"
   Write-Host ""
 
-  function Redraw-Menu([int]$Idx) {
+  function Redraw-Assistant-Menu([int]$Idx) {
     for ($i = 0; $i -lt $Opts.Count; $i++) {
       $opt = $Opts[$i]
-      $namePad = $opt.N.PadRight(20)
+      $namePad = $opt.N.PadRight(22)
       if ($i -eq $Idx) {
         Write-Host "   $BC$cPlay$R $Highlight $namePad $R"
       } else {
@@ -77,7 +87,7 @@ if ([string]::IsNullOrEmpty($Assistant)) {
     }
   }
 
-  Redraw-Menu $Sel
+  Redraw-Assistant-Menu $Sel
   while ($true) {
     try {
       $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
@@ -91,7 +101,7 @@ if ([string]::IsNullOrEmpty($Assistant)) {
         continue
       }
       Write-Host "$Up8$ClrD" -NoNewline
-      Redraw-Menu $Sel
+      Redraw-Assistant-Menu $Sel
     } catch {
       $Sel = 0
       break
@@ -99,6 +109,60 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   }
   Write-Host $SC -NoNewline
   $Assistant = $Opts[$Sel].K
+}
+
+# ── Interactive Project Type Selector ──
+if ([string]::IsNullOrEmpty($ProjectType)) {
+  Write-Host $HC -NoNewline
+  $TypeSel = 0
+  try { Clear-Host } catch {}
+  Print-Header
+
+  Write-Host "   $W$B STEP 2: SELECT PROJECT TYPE $R"
+  Write-Host "   $D Choose deployment scope for your codebase.$R"
+  Write-Host ""
+
+  function Redraw-Type-Menu([int]$Idx) {
+    for ($i = 0; $i -lt $TypeOpts.Count; $i++) {
+      $opt = $TypeOpts[$i]
+      $namePad = $opt.N.PadRight(40)
+      if ($i -eq $Idx) {
+        Write-Host "   $BC$cPlay$R $Highlight $namePad $R"
+      } else {
+        Write-Host "     $D$namePad$R"
+      }
+    }
+  }
+
+  Redraw-Type-Menu $TypeSel
+  while ($true) {
+    try {
+      $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+      if ($key.VirtualKeyCode -eq 38) { # Up
+        $TypeSel = ($TypeSel - 1 + $TypeOpts.Count) % $TypeOpts.Count
+      } elseif ($key.VirtualKeyCode -eq 40) { # Down
+        $TypeSel = ($TypeSel + 1) % $TypeOpts.Count
+      } elseif ($key.VirtualKeyCode -eq 13) { # Enter
+        break
+      } else {
+        continue
+      }
+      Write-Host "$Up2$ClrD" -NoNewline
+      Redraw-Type-Menu $TypeSel
+    } catch {
+      $TypeSel = 0
+      break
+    }
+  }
+  Write-Host $SC -NoNewline
+  $ProjectType = $TypeOpts[$TypeSel].K
+}
+
+# Normalize project type
+if ($ProjectType.ToLower() -notmatch "new|fresh") {
+  $ProjectType = "existing"
+} else {
+  $ProjectType = "new"
 }
 
 # ── Deployment Sequence ──
@@ -109,10 +173,12 @@ Write-Host "   $BM$B DEPLOYING OMNIGATE AI $R"
 Write-Host "   $BC$line43$R"
 Write-Host "   $D Target  :$R $W$TargetDir$R"
 Write-Host "   $D Adapter :$R $BC$B$($Assistant.ToUpper())$R"
+Write-Host "   $D Scope   :$R $Y$B$($ProjectType.ToUpper())$R"
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
 
+# Core Files (Downloaded for all project types)
 $Files = @(
   "OMNIGATE.md",
   ".omnigate/PROJECT-CONTEXT.md",
@@ -141,21 +207,27 @@ $Files = @(
   ".omnigate/skills/ui-ux-design/assets/README.md",
   ".omnigate/skills/ui-ux-design/reference/design-tokens.md",
   ".omnigate/skills/ui-ux-design/reference/brand-identity.md",
-  ".omnigate/skills/ui-ux-design/reference/component-patterns.md",
-  "developer-handbook/README.md",
-  "developer-handbook/getting-started/HOW_TO_USE.md",
-  "developer-handbook/getting-started/WORKING_WITH_AI.md",
-  "developer-handbook/guidelines/APPROVED_PLUGINS.md",
-  "developer-handbook/guidelines/DO_AND_DO_NOT.md",
-  "developer-handbook/guidelines/MODEL-ROUTING.md",
-  "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md",
-  "developer-handbook/prompts/DAY_START_PROMPT.md",
-  "developer-handbook/prompts/GIT_PROMPTS.md",
-  "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md",
-  "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md",
-  "developer-handbook/reference/CREDIT-OPTIMIZATION.md",
-  "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
+  ".omnigate/skills/ui-ux-design/reference/component-patterns.md"
 )
+
+# Additional Handbook & Intake Files (Downloaded for 'new' projects)
+if ($ProjectType -eq "new") {
+  $Files += @(
+    "developer-handbook/README.md",
+    "developer-handbook/getting-started/HOW_TO_USE.md",
+    "developer-handbook/getting-started/WORKING_WITH_AI.md",
+    "developer-handbook/guidelines/APPROVED_PLUGINS.md",
+    "developer-handbook/guidelines/DO_AND_DO_NOT.md",
+    "developer-handbook/guidelines/MODEL-ROUTING.md",
+    "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md",
+    "developer-handbook/prompts/DAY_START_PROMPT.md",
+    "developer-handbook/prompts/GIT_PROMPTS.md",
+    "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md",
+    "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md",
+    "developer-handbook/reference/CREDIT-OPTIMIZATION.md",
+    "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
+  )
+}
 
 $Adapter = switch ($Assistant.ToLower()) {
   "claude"   { @{S="adapters/claude/CLAUDE.md";D="CLAUDE.md"} }
@@ -241,9 +313,16 @@ $Components = @(
   @{ Name = "Core Bootstrap";     Val = "OMNIGATE.md (v1.0.0)" },
   @{ Name = "Project Blueprint";  Val = ".omnigate/PROJECT-CONTEXT.md" },
   @{ Name = "UI/UX Design Skill"; Val = ".omnigate/skills/ui-ux-design/" },
-  @{ Name = "Dev Handbook";       Val = "developer-handbook/ (13 Guides)" },
   @{ Name = "Governance Engine"; Val = "12 Task-Gated Rules Active" },
   @{ Name = "Reviewer Agents";   Val = "6 Autonomous Subagents" },
+  @{ Name = "Command Shortcuts"; Val = "3 Drop-In Commands" }
+)
+
+if ($ProjectType -eq "new") {
+  $Components += @{ Name = "Dev Handbook"; Val = "developer-handbook/ (13 Guides)" }
+}
+
+$Components += @(
   @{ Name = "Assistant Adapter"; Val = $Adapter.D },
   @{ Name = "Secret Shielding";  Val = "Protected via .gitignore" }
 )
@@ -259,7 +338,14 @@ Write-Host ""
 Write-Host "   $BG$B OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING $R"
 Write-Host "   $BC$line43$R"
 Write-Host ""
-Write-Host "   $W$B Next Steps:$R"
-Write-Host "     $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W$R"
-Write-Host "     $BC2.$R $W Prompt: $Y'Read OMNIGATE.md before starting'$R"
+
+if ($ProjectType -eq "existing") {
+  Write-Host "   $W$B Next Steps for Existing Project:$R"
+  Write-Host "     $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W and fill in your tech stack$R"
+  Write-Host "     $BC2.$R $W Prompt: $Y'Read OMNIGATE.md before starting'$R"
+} else {
+  Write-Host "   $W$B Next Steps for Fresh / New Project:$R"
+  Write-Host "     $BC1.$R $W Open $($BC)developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md$W$R"
+  Write-Host "     $BC2.$R $W Prompt: $Y'Read developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md and run fresh project intake'$R"
+}
 Write-Host ""

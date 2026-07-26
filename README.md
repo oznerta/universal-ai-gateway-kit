@@ -123,7 +123,7 @@ See [QUICKSTART.md](QUICKSTART.md) for full instructions.
 
 ### Option 1: PowerShell (Windows — Recommended)
 ```powershell
-irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1?v=1 | iex
 ```
 
 ### Option 2: Bash (macOS / Linux / Git Bash)

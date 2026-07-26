@@ -10,7 +10,7 @@ Choose your preferred way to install OmniGate directly into your project:
 
 ### Option 1: PowerShell (Windows — Recommended)
 ```powershell
-irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1?v=1 | iex
 ```
 
 ---

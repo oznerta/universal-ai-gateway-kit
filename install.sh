@@ -1,101 +1,85 @@
 #!/usr/bin/env bash
-# ──────────────────────────────────────────────────────────────
-# OmniGate AI — One-Line Installer (Bash)
-# ──────────────────────────────────────────────────────────────
 set -euo pipefail
 
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-GRAY='\033[0;90m'
-HIGHLIGHT='\033[30;46m'
-NC='\033[0m'
+C='\033[0;36m'; G='\033[0;32m'; Y='\033[1;33m'; D='\033[0;90m'; H='\033[30;46m'; N='\033[0m'
 
-TARGET_DIR="."
-ASSISTANT=""
-RAW_BASE="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
+TARGET_DIR="."; ASSISTANT=""
+RAW="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --assistant) ASSISTANT="$2"; shift 2 ;;
-    -*) shift ;;
-    *) TARGET_DIR="$1"; shift ;;
+    --assistant) ASSISTANT="$2"; shift 2 ;; -*) shift ;; *) TARGET_DIR="$1"; shift ;;
   esac
 done
 
-OPTIONS=(
-  "Antigravity / Gemini:antigravity"
-  "Claude Code:claude"
-  "Cursor:cursor"
-  "Windsurf:windsurf"
-  "GitHub Copilot:copilot"
-  "OpenAI Codex CLI:codex"
-  "Aider:aider"
-  "Continue.dev:continue"
-)
+OPTS=("Antigravity / Gemini:antigravity" "Claude Code:claude" "Cursor:cursor"
+  "Windsurf:windsurf" "GitHub Copilot:copilot" "OpenAI Codex CLI:codex"
+  "Aider:aider" "Continue.dev:continue")
+
+header() {
+  echo ""
+  echo -e "  ${D}================================================================${N}"
+  echo -e "  ${C}   O M N I G A T E   A I                            v1.0.0${N}"
+  echo -e "  ${D}================================================================${N}"
+  echo ""
+}
 
 if [ -z "$ASSISTANT" ]; then
-  SELECTED_INDEX=0
-  NUM_OPTIONS=${#OPTIONS[@]}
+  SEL=0; NUM=${#OPTS[@]}
 
-  render_menu() {
-    echo -e "${CYAN}============================================================${NC}"
-    echo -e "${CYAN}  OMNIGATE AI -- Select AI Assistant (Use Up/Down Arrow Keys)${NC}"
-    echo -e "${CYAN}============================================================${NC}"
-    echo ""
-    for ((i=0; i<NUM_OPTIONS; i++)); do
-      label="${OPTIONS[i]%%:*}"
-      if [ $i -eq $SELECTED_INDEX ]; then
-        echo -e "  ${HIGHLIGHT} > ${label} < ${NC}"
+  draw_menu() {
+    for ((i=0; i<NUM; i++)); do
+      label="${OPTS[i]%%:*}"
+      if [ $i -eq $SEL ]; then
+        echo -e "  ${H} > ${label} ${N}"
       else
-        echo -e "     ${GRAY}${label}${NC}   "
+        echo -e "    ${D}${label}${N}"
       fi
     done
-    echo ""
-    echo -e "  ${YELLOW}Press [ENTER] to confirm selection...${NC}"
   }
 
+  clear
+  header
+  echo -e "  SELECT YOUR AI ASSISTANT"
+  echo -e "  ${D}Use arrow keys to navigate, Enter to confirm.${N}"
   echo ""
   tput civis 2>/dev/null || true
-
-  render_menu
+  MENU_TOP=$(tput lines 2>/dev/null || echo 10)
+  MENU_TOP=$(( $(tput cuu 0 2>/dev/null; tput lines 2>/dev/null || echo 24) ))
+  # Save cursor position via ANSI
+  draw_menu
 
   while true; do
     read -rsn1 key 2>/dev/null || break
     if [[ $key == $'\x1b' ]]; then
       read -rsn2 key 2>/dev/null || break
       case $key in
-        '[A') # Up arrow
-          SELECTED_INDEX=$(( (SELECTED_INDEX - 1 + NUM_OPTIONS) % NUM_OPTIONS ))
-          ;;
-        '[B') # Down arrow
-          SELECTED_INDEX=$(( (SELECTED_INDEX + 1) % NUM_OPTIONS ))
-          ;;
+        '[A') SEL=$(( (SEL - 1 + NUM) % NUM )) ;;
+        '[B') SEL=$(( (SEL + 1) % NUM )) ;;
       esac
-    elif [[ $key == "" ]]; then # Enter key
+    elif [[ $key == "" ]]; then
       break
+    else
+      continue
     fi
-
-    printf "\033[13A"
-    render_menu
+    printf "\033[${NUM}A"
+    draw_menu
   done
 
   tput cnorm 2>/dev/null || true
-
-  selected_pair="${OPTIONS[$SELECTED_INDEX]}"
-  ASSISTANT="${selected_pair#*:}"
+  ASSISTANT="${OPTS[$SEL]#*:}"
 fi
 
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
-echo ""
-echo -e "${GRAY}------------------------------------------------------------${NC}"
-echo -e " ${CYAN}[>] Deploying OmniGate AI to:${NC} ${TARGET_DIR}"
-echo -e "${GRAY}------------------------------------------------------------${NC}"
+clear
+header
+echo -e "  ${D}TARGET  ${TARGET_DIR}${N}"
+echo -e "  ${D}ADAPTER ${ASSISTANT^^}${N}"
 echo ""
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
+SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
 
 FILES=(
   "OMNIGATE.md"
@@ -121,80 +105,64 @@ FILES=(
 )
 
 case "${ASSISTANT,,}" in
-  claude)   ADAPTER_SRC="adapters/claude/CLAUDE.md"; ADAPTER_DEST="CLAUDE.md" ;;
-  cursor)   ADAPTER_SRC="adapters/cursor/.cursorrules"; ADAPTER_DEST=".cursorrules" ;;
-  windsurf) ADAPTER_SRC="adapters/windsurf/.windsurfrules"; ADAPTER_DEST=".windsurfrules" ;;
-  copilot)  ADAPTER_SRC="adapters/copilot/.github/copilot-instructions.md"; ADAPTER_DEST=".github/copilot-instructions.md" ;;
-  codex)    ADAPTER_SRC="adapters/codex/CODEX.md"; ADAPTER_DEST="CODEX.md" ;;
-  aider)    ADAPTER_SRC="adapters/aider/.aider.conf.yml"; ADAPTER_DEST=".aider.conf.yml" ;;
-  continue) ADAPTER_SRC="adapters/continue/.continuerules"; ADAPTER_DEST=".continuerules" ;;
-  *)        ADAPTER_SRC="adapters/antigravity/AGENTS.md"; ADAPTER_DEST="AGENTS.md" ;;
+  claude)   AS="adapters/claude/CLAUDE.md"; AD="CLAUDE.md" ;;
+  cursor)   AS="adapters/cursor/.cursorrules"; AD=".cursorrules" ;;
+  windsurf) AS="adapters/windsurf/.windsurfrules"; AD=".windsurfrules" ;;
+  copilot)  AS="adapters/copilot/.github/copilot-instructions.md"; AD=".github/copilot-instructions.md" ;;
+  codex)    AS="adapters/codex/CODEX.md"; AD="CODEX.md" ;;
+  aider)    AS="adapters/aider/.aider.conf.yml"; AD=".aider.conf.yml" ;;
+  continue) AS="adapters/continue/.continuerules"; AD=".continuerules" ;;
+  *)        AS="adapters/antigravity/AGENTS.md"; AD="AGENTS.md" ;;
 esac
 
-TOTAL_STEPS=$((${#FILES[@]} + 1))
-CURRENT_STEP=0
+TOTAL=$((${#FILES[@]} + 1)); STEP=0
 
-update_progress() {
-  local step=$1
-  local total=$2
-  local label=$3
-  local percent=$((step * 100 / total))
-  local filled=$((percent * 30 / 100))
-  local empty=$((30 - filled))
+progress() {
+  local pct=$(($1 * 100 / $2)) w=40
+  local f=$((pct * w / 100)) e=$((w - f))
   local bar=""
-  for ((i=0; i<filled; i++)); do bar+="="; done
-  for ((i=0; i<empty; i++)); do bar+="-"; done
-  printf "\r  ${CYAN}Progress: [%s] %3d%% (%s)${NC}\033[K" "$bar" "$percent" "$label"
+  for ((i=0; i<f; i++)); do bar+="\xe2\x96\x88"; done
+  for ((i=0; i<e; i++)); do bar+="\xe2\x96\x91"; done
+  printf "\r  ${C}${bar}  %3d%%  %s${N}\033[K" "$pct" "$3"
 }
 
-fetch_file() {
-  local rel="$1"
+fetch() {
   local dest="$TARGET_DIR/${2:-$1}"
   mkdir -p "$(dirname "$dest")"
-  
-  if [ -f "$SCRIPT_DIR/$rel" ] 2>/dev/null; then
-    cp "$SCRIPT_DIR/$rel" "$dest"
-  else
-    curl -fsSL "$RAW_BASE/$rel" -o "$dest"
-  fi
+  if [ -f "$SD/$1" ] 2>/dev/null; then cp "$SD/$1" "$dest"
+  else curl -fsSL "$RAW/$1" -o "$dest"; fi
 }
 
-for file in "${FILES[@]}"; do
-  CURRENT_STEP=$((CURRENT_STEP + 1))
-  update_progress "$CURRENT_STEP" "$TOTAL_STEPS" "$(basename "$file")"
-  fetch_file "$file"
+for f in "${FILES[@]}"; do
+  STEP=$((STEP + 1))
+  progress $STEP $TOTAL "$(basename "$f")"
+  fetch "$f"
 done
-
-CURRENT_STEP=$((CURRENT_STEP + 1))
-update_progress "$CURRENT_STEP" "$TOTAL_STEPS" "$ADAPTER_DEST"
-fetch_file "$ADAPTER_SRC" "$ADAPTER_DEST"
+STEP=$((STEP + 1))
+progress $STEP $TOTAL "$AD"
+fetch "$AS" "$AD"
 
 printf "\r\033[K"
 
-echo -e "  [${GREEN}OK${NC}] Core Loader        : OMNIGATE.md (v1.0.0)"
-echo -e "  [${GREEN}OK${NC}] Context Blueprint  : .omnigate/PROJECT-CONTEXT.md"
-echo -e "  [${GREEN}OK${NC}] Governance Engine  : 12 Task-Gated Rules Installed"
-echo -e "  [${GREEN}OK${NC}] Reviewer Personas  : 6 Subagent Reviewers Installed"
-echo -e "  [${GREEN}OK${NC}] Assistant Adapter  : $ADAPTER_DEST"
+echo -e "  [${G}OK${N}] Core Loader        OMNIGATE.md"
+echo -e "  [${G}OK${N}] Context Blueprint  .omnigate/PROJECT-CONTEXT.md"
+echo -e "  [${G}OK${N}] Governance Engine  12 Task-Gated Rules"
+echo -e "  [${G}OK${N}] Reviewer Agents    6 Subagent Reviewers"
+echo -e "  [${G}OK${N}] Assistant Adapter  $AD"
 
-# Secret Shielding (.gitignore)
-GITIGNORE="$TARGET_DIR/.gitignore"
-SHIELD=$'\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json'
-
-if [ -f "$GITIGNORE" ]; then
-  if ! grep -q "OmniGate AI Secret Protection" "$GITIGNORE"; then
-    echo "$SHIELD" >> "$GITIGNORE"
-  fi
-else
-  echo "$SHIELD" | sed '1d' > "$GITIGNORE"
-fi
-echo -e "  [${GREEN}OK${NC}] Secret Shielding   : Protection rules added to .gitignore"
+GI="$TARGET_DIR/.gitignore"
+SH=$'\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json'
+if [ -f "$GI" ]; then
+  grep -q "OmniGate AI Secret Protection" "$GI" || echo "$SH" >> "$GI"
+else echo "$SH" | sed '1d' > "$GI"; fi
+echo -e "  [${G}OK${N}] Secret Shielding   .gitignore updated"
 
 echo ""
-echo -e "${GRAY}------------------------------------------------------------${NC}"
-echo -e " ${GREEN}[SUCCESS] OmniGate AI installed successfully and ready!${NC}"
-echo -e "${GRAY}------------------------------------------------------------${NC}"
-echo -e " ${YELLOW}Next Steps:${NC}"
-echo -e "   ${GRAY}1. Open .omnigate/PROJECT-CONTEXT.md to verify your tech stack.${NC}"
-echo -e "   ${GRAY}2. Start pair programming with your AI assistant!${NC}"
+echo -e "  ${D}================================================================${N}"
+echo -e "  ${G}   INSTALLATION COMPLETE${N}"
+echo -e "  ${D}================================================================${N}"
+echo ""
+echo -e "  Next:"
+echo -e "    ${D}1. Review .omnigate/PROJECT-CONTEXT.md${N}"
+echo -e "    ${D}2. Start coding with your AI assistant${N}"
 echo ""

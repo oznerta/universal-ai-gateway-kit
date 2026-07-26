@@ -86,3 +86,12 @@ coverage/
 *.log
 tmp/
 temp/
+
+# OmniGate AI Secret Protection
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+credentials.json
+.mcp.json

@@ -126,9 +126,11 @@ See [QUICKSTART.md](QUICKSTART.md) for full instructions.
 npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
 ```
 
-### Option 2: PowerShell (Windows Native)
+### Option 1: PowerShell One-Liner (Windows Native — Recommended)
+Open PowerShell in your project folder and run:
+
 ```powershell
-Invoke-RestMethod -Uri "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
+irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
 ```
 
 ### Option 3: Bash (macOS / Linux Native)

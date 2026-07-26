@@ -20,10 +20,12 @@ npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
 
 ---
 
-### Option B: PowerShell One-Liner (Windows Native)
+### Option A: PowerShell One-Liner (Windows Native — 1 Second Setup)
+
+Open PowerShell in your project folder (`TxtGrph`) and run:
 
 ```powershell
-Invoke-RestMethod -Uri "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
+irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
 ```
 
 ---

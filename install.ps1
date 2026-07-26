@@ -12,11 +12,10 @@ $Opts = @(
   @{N="Aider";K="aider"}, @{N="Continue.dev";K="continue"}
 )
 
-$B = [string][char]0x2588  # Full block
-$L = [string][char]0x2591  # Light shade
-$E = [string][char]0x2593  # Dark shade (edge shimmer)
-$Spin = @('|','/','-','\')
-$SpinIdx = 0
+$BF = [string][char]0x2588
+$BL = [string][char]0x2591
+$BE = [string][char]0x2593
+$Sp = @(([string][char]0x2502), ([string][char]0x2571), ([string][char]0x2500), ([string][char]0x2572))
 
 function Draw-Header {
   Write-Host ""
@@ -59,7 +58,7 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   $Assistant = $Opts[$Sel].K
 }
 
-# ── Deploy phase (NO Clear-Host — avoids flash) ──
+# ── Deploy (no Clear-Host here — prevents flash) ──
 Write-Host ""
 Write-Host ""
 Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
@@ -105,24 +104,34 @@ $Adapter = switch ($Assistant.ToLower()) {
   default    { @{S="adapters/antigravity/AGENTS.md";D="AGENTS.md"} }
 }
 
-$Total = $Files.Count + 1; $Step = 0
+$Total = $Files.Count + 1
+$Step = 0
 
-function Show-Bar([int]$S, [int]$T, [string]$Label) {
+function Show-Bar {
+  param([int]$S, [int]$T, [string]$Label)
   $pct = [int]($S * 100 / $T)
-  $w = 40; $f = [int]($pct * $w / 100)
-  $edge = if ($f -gt 0 -and $f -lt $w) { $E } else { "" }
-  $empty = [Math]::Max(0, $w - $f - $edge.Length)
-  $bar = ($B * $f) + $edge + ($L * $empty)
-  $s = $Spin[$Script:SpinIdx % 4]; $Script:SpinIdx++
-  $line = "  $s  $bar  $($pct.ToString().PadLeft(3))%   $Label"
-  Write-Host "`r$($line.PadRight(78))" -NoNewline -ForegroundColor Cyan
+  $w = 40
+  $f = [int]($pct * $w / 100)
+  $edge = ""
+  $eLen = 0
+  if ($f -gt 0 -and $f -lt $w) { $edge = $BE; $eLen = 1 }
+  $empty = $w - $f - $eLen
+  if ($empty -lt 0) { $empty = 0 }
+  $bar = ($BF * $f) + $edge + ($BL * $empty)
+  $spin = $Sp[$S % 4]
+  $pctStr = $pct.ToString().PadLeft(3)
+  $line = "  $spin  $bar  $pctStr%   $Label"
+  Write-Host ("`r" + $line.PadRight(78)) -NoNewline -ForegroundColor Cyan
 }
 
-function Fetch([string]$Rel, [string]$Dest = $Rel) {
+function Fetch {
+  param([string]$Rel, [string]$Dest)
+  if ([string]::IsNullOrEmpty($Dest)) { $Dest = $Rel }
   $dp = Join-Path $TargetDir $Dest
   $dd = Split-Path -Parent $dp
   if (-not (Test-Path $dd)) { New-Item -ItemType Directory -Path $dd -Force | Out-Null }
-  $src = if ($ScriptDir) { Join-Path $ScriptDir $Rel } else { $null }
+  $src = $null
+  if ($ScriptDir) { $src = Join-Path $ScriptDir $Rel }
   if ($src -and (Test-Path $src)) { Copy-Item $src $dp -Force }
   else { Invoke-WebRequest "$Raw/$Rel" -OutFile $dp -UseBasicParsing }
 }
@@ -137,27 +146,24 @@ $Step++
 Show-Bar $Step $Total $Adapter.D
 Fetch $Adapter.S $Adapter.D
 
-# Hold 100% briefly so the user sees completion
-Start-Sleep -Milliseconds 300
-Write-Host "`r$(' ' * 80)" -NoNewline
+Start-Sleep -Milliseconds 400
+Write-Host ("`r" + (" " * 80)) -NoNewline
 Write-Host "`r"
 [Console]::CursorVisible = $true
 
-# ── Results cascade ──
-$results = @(
-  @{T="Core Loader";V="OMNIGATE.md"},
-  @{T="Context Blueprint";V=".omnigate/PROJECT-CONTEXT.md"},
-  @{T="Governance Engine";V="12 Task-Gated Rules"},
-  @{T="Reviewer Agents";V="6 Subagent Reviewers"},
-  @{T="Assistant Adapter";V=$Adapter.D}
-)
-
-foreach ($r in $results) {
-  Start-Sleep -Milliseconds 60
+# ── Cascade results ──
+function Show-Ok([string]$Title, [string]$Value) {
+  Start-Sleep -Milliseconds 70
   Write-Host "  [" -NoNewline -ForegroundColor DarkGray
   Write-Host "OK" -NoNewline -ForegroundColor Green
-  Write-Host "] $($r.T.PadRight(20)) $($r.V)" -ForegroundColor Gray
+  Write-Host "] $($Title.PadRight(20)) $Value" -ForegroundColor Gray
 }
+
+Show-Ok "Core Loader"       "OMNIGATE.md"
+Show-Ok "Context Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
+Show-Ok "Governance Engine"  "12 Task-Gated Rules"
+Show-Ok "Reviewer Agents"    "6 Subagent Reviewers"
+Show-Ok "Assistant Adapter"  $Adapter.D
 
 # .gitignore shielding
 $gi = Join-Path $TargetDir ".gitignore"
@@ -165,10 +171,7 @@ $shield = "`n# OmniGate AI Secret Protection`n.env`n.env.*`n*.pem`n*.key`nsecret
 if (Test-Path $gi) {
   if (-not ((Get-Content $gi -Raw) -like "*OmniGate AI Secret Protection*")) { Add-Content $gi $shield }
 } else { Set-Content $gi $shield.Trim() }
-Start-Sleep -Milliseconds 60
-Write-Host "  [" -NoNewline -ForegroundColor DarkGray
-Write-Host "OK" -NoNewline -ForegroundColor Green
-Write-Host "] Secret Shielding      .gitignore updated" -ForegroundColor Gray
+Show-Ok "Secret Shielding"   ".gitignore updated"
 
 Write-Host ""
 Write-Host "  ================================================================" -ForegroundColor DarkCyan

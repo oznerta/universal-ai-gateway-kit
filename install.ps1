@@ -133,7 +133,25 @@ $Files = @(
   ".omnigate/agents/release-manager.md",
   ".omnigate/agents/security-reviewer.md",
   ".omnigate/agents/test-engineer.md",
-  ".omnigate/agents/devops-engineer.md"
+  ".omnigate/agents/devops-engineer.md",
+  ".omnigate/skills/ui-ux-design/SKILL.md",
+  ".omnigate/skills/ui-ux-design/assets/README.md",
+  ".omnigate/skills/ui-ux-design/reference/design-tokens.md",
+  ".omnigate/skills/ui-ux-design/reference/brand-identity.md",
+  ".omnigate/skills/ui-ux-design/reference/component-patterns.md",
+  "developer-handbook/README.md",
+  "developer-handbook/getting-started/HOW_TO_USE.md",
+  "developer-handbook/getting-started/WORKING_WITH_AI.md",
+  "developer-handbook/guidelines/APPROVED_PLUGINS.md",
+  "developer-handbook/guidelines/DO_AND_DO_NOT.md",
+  "developer-handbook/guidelines/MODEL-ROUTING.md",
+  "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md",
+  "developer-handbook/prompts/DAY_START_PROMPT.md",
+  "developer-handbook/prompts/GIT_PROMPTS.md",
+  "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md",
+  "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md",
+  "developer-handbook/reference/CREDIT-OPTIMIZATION.md",
+  "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
 )
 
 $Adapter = switch ($Assistant.ToLower()) {
@@ -194,7 +212,7 @@ foreach ($fItem in $Files) {
   $leaf = Split-Path $fItem -Leaf
   Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Compiling $leaf"
   Download-Component -RelPath $fItem -DestRelPath $fItem
-  Start-Sleep -Milliseconds 20
+  Start-Sleep -Milliseconds 15
 }
 $CurrentStep++
 Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Binding $($Adapter.D)"
@@ -219,6 +237,8 @@ if (Test-Path $gi) {
 $Components = @(
   @{ Name = "Core Bootstrap";     Val = "OMNIGATE.md (v1.0.0)" },
   @{ Name = "Project Blueprint";  Val = ".omnigate/PROJECT-CONTEXT.md" },
+  @{ Name = "UI/UX Design Skill"; Val = ".omnigate/skills/ui-ux-design/" },
+  @{ Name = "Dev Handbook";       Val = "developer-handbook/ (13 Guides)" },
   @{ Name = "Governance Engine"; Val = "12 Task-Gated Rules Active" },
   @{ Name = "Reviewer Agents";   Val = "6 Autonomous Subagents" },
   @{ Name = "Assistant Adapter"; Val = $Adapter.D },

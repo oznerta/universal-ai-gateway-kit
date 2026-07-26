@@ -1,6 +1,7 @@
 # UI & UX Quality Rules
 
 Applies whenever building or editing user interfaces (Web apps, Mobile interfaces, Desktop UIs, Design Tokens).
+For comprehensive brand identity, design tokens, color palette, typography scale, component patterns, and viewport-locked layout conventions, refer to `.omnigate/skills/ui-ux-design/SKILL.md`.
 
 ## 1. Adaptable & Modern Design System
 

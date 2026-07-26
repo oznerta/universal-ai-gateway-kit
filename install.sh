@@ -130,6 +130,24 @@ FILES=(
   ".omnigate/agents/security-reviewer.md"
   ".omnigate/agents/test-engineer.md"
   ".omnigate/agents/devops-engineer.md"
+  ".omnigate/skills/ui-ux-design/SKILL.md"
+  ".omnigate/skills/ui-ux-design/assets/README.md"
+  ".omnigate/skills/ui-ux-design/reference/design-tokens.md"
+  ".omnigate/skills/ui-ux-design/reference/brand-identity.md"
+  ".omnigate/skills/ui-ux-design/reference/component-patterns.md"
+  "developer-handbook/README.md"
+  "developer-handbook/getting-started/HOW_TO_USE.md"
+  "developer-handbook/getting-started/WORKING_WITH_AI.md"
+  "developer-handbook/guidelines/APPROVED_PLUGINS.md"
+  "developer-handbook/guidelines/DO_AND_DO_NOT.md"
+  "developer-handbook/guidelines/MODEL-ROUTING.md"
+  "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md"
+  "developer-handbook/prompts/DAY_START_PROMPT.md"
+  "developer-handbook/prompts/GIT_PROMPTS.md"
+  "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md"
+  "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md"
+  "developer-handbook/reference/CREDIT-OPTIMIZATION.md"
+  "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
 )
 
 case "${ASSISTANT,,}" in
@@ -179,7 +197,7 @@ for f in "${FILES[@]}"; do
   STEP=$((STEP + 1))
   render_progress $STEP $TOTAL "Compiling $(basename "$f")"
   fetch_file "$f"
-  sleep 0.02
+  sleep 0.015
 done
 STEP=$((STEP + 1))
 render_progress $STEP $TOTAL "Binding $AD"
@@ -208,6 +226,8 @@ show_ok() {
 
 show_ok "Core Bootstrap"     "OMNIGATE.md (v1.0.0)"
 show_ok "Project Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
+show_ok "UI/UX Design Skill" ".omnigate/skills/ui-ux-design/"
+show_ok "Dev Handbook"       "developer-handbook/ (13 Guides)"
 show_ok "Governance Engine"  "12 Task-Gated Rules Active"
 show_ok "Reviewer Agents"    "6 Autonomous Subagents"
 show_ok "Assistant Adapter"  "$AD"

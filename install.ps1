@@ -11,34 +11,71 @@ if (-not (Test-Path $TargetDir)) {
 }
 $TargetDir = (Resolve-Path $TargetDir).Path
 
+$Options = @(
+  @{ Name = "Antigravity / Gemini"; Key = "antigravity"; Icon = "✨" },
+  @{ Name = "Claude Code"; Key = "claude"; Icon = "🤖" },
+  @{ Name = "Cursor"; Key = "cursor"; Icon = "🎯" },
+  @{ Name = "Windsurf"; Key = "windsurf"; Icon = "🌊" },
+  @{ Name = "GitHub Copilot"; Key = "copilot"; Icon = "🐙" },
+  @{ Name = "OpenAI Codex CLI"; Key = "codex"; Icon = "⚡" },
+  @{ Name = "Aider"; Key = "aider"; Icon = "🐍" },
+  @{ Name = "Continue.dev"; Key = "continue"; Icon = "🔄" }
+)
+
 if ([string]::IsNullOrEmpty($Assistant)) {
-  Write-Host ""
-  Write-Host "============================================================" -ForegroundColor Cyan
-  Write-Host "  OMNIGATE AI -- Universal AI Governance Engine (v1.0.0)" -ForegroundColor Cyan
-  Write-Host "============================================================" -ForegroundColor Cyan
-  Write-Host ""
-  Write-Host "  Select your AI Assistant adapter:" -ForegroundColor Yellow
-  Write-Host "    [1] Antigravity / Gemini" -ForegroundColor White
-  Write-Host "    [2] Claude Code" -ForegroundColor White
-  Write-Host "    [3] Cursor" -ForegroundColor White
-  Write-Host "    [4] Windsurf" -ForegroundColor White
-  Write-Host "    [5] GitHub Copilot" -ForegroundColor White
-  Write-Host "    [6] OpenAI Codex CLI" -ForegroundColor White
-  Write-Host "    [7] Aider" -ForegroundColor White
-  Write-Host "    [8] Continue.dev" -ForegroundColor White
-  Write-Host ""
-  
-  $choice = Read-Host "  Choose option [1-8] (default: 1)"
-  switch ($choice) {
-    "1" { $Assistant = "antigravity" }
-    "2" { $Assistant = "claude" }
-    "3" { $Assistant = "cursor" }
-    "4" { $Assistant = "windsurf" }
-    "5" { $Assistant = "copilot" }
-    "6" { $Assistant = "codex" }
-    "7" { $Assistant = "aider" }
-    "8" { $Assistant = "continue" }
-    default { $Assistant = "antigravity" }
+  $SelectedIndex = 0
+  $IsInteractive = $true
+
+  try {
+    # Test if console handles ReadKey
+    $null = [Console]::KeyAvailable
+  } catch {
+    $IsInteractive = $false
+  }
+
+  if ($IsInteractive) {
+    [Console]::CursorVisible = $false
+    Write-Host ""
+    
+    function Render-Menu {
+      param([int]$Selected)
+      Write-Host "============================================================" -ForegroundColor Cyan
+      Write-Host "  OMNIGATE AI -- Select AI Assistant (Use Up/Down Arrow Keys)" -ForegroundColor Cyan
+      Write-Host "============================================================" -ForegroundColor Cyan
+      Write-Host ""
+
+      for ($i = 0; $i -lt $Options.Count; $i++) {
+        if ($i -eq $Selected) {
+          Write-Host "  > $($Options[$i].Icon) $($Options[$i].Name) < " -ForegroundColor Black -BackgroundColor Cyan
+        } else {
+          Write-Host "    $($Options[$i].Icon) $($Options[$i].Name)   " -ForegroundColor Gray
+        }
+      }
+      Write-Host ""
+      Write-Host "  Press [ENTER] to confirm selection..." -ForegroundColor Yellow
+    }
+
+    Render-Menu $SelectedIndex
+
+    while ($true) {
+      $Key = [Console]::ReadKey($true)
+      if ($Key.Key -eq [ConsoleKey]::UpArrow) {
+        $SelectedIndex = ($SelectedIndex - 1 + $Options.Count) % $Options.Count
+      } elseif ($Key.Key -eq [ConsoleKey]::DownArrow) {
+        $SelectedIndex = ($SelectedIndex + 1) % $Options.Count
+      } elseif ($Key.Key -eq [ConsoleKey]::Enter) {
+        break
+      }
+
+      # Move cursor up 13 lines to redraw menu cleanly in place
+      [Console]::SetCursorPosition(0, [Console]::CursorTop - 13)
+      Render-Menu $SelectedIndex
+    }
+    
+    [Console]::CursorVisible = $true
+    $Assistant = $Options[$SelectedIndex].Key
+  } else {
+    $Assistant = "antigravity"
   }
 }
 

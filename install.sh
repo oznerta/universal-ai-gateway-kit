@@ -8,6 +8,7 @@ CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 GRAY='\033[0;90m'
+HIGHLIGHT='\033[30;46m'
 NC='\033[0m'
 
 TARGET_DIR="."
@@ -22,34 +23,70 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+OPTIONS=(
+  "✨ Antigravity / Gemini:antigravity"
+  "🤖 Claude Code:claude"
+  "🎯 Cursor:cursor"
+  "🌊 Windsurf:windsurf"
+  "🐙 GitHub Copilot:copilot"
+  "⚡ OpenAI Codex CLI:codex"
+  "🐍 Aider:aider"
+  "🔄 Continue.dev:continue"
+)
+
 if [ -z "$ASSISTANT" ]; then
+  SELECTED_INDEX=0
+  NUM_OPTIONS=${#OPTIONS[@]}
+
+  render_menu() {
+    echo -e "${CYAN}============================================================${NC}"
+    echo -e "${CYAN}  OMNIGATE AI -- Select AI Assistant (Use Up/Down Arrow Keys)${NC}"
+    echo -e "${CYAN}============================================================${NC}"
+    echo ""
+    for ((i=0; i<NUM_OPTIONS; i++)); do
+      label="${OPTIONS[i]%%:*}"
+      if [ $i -eq $SELECTED_INDEX ]; then
+        echo -e "  ${HIGHLIGHT} > ${label} < ${NC}"
+      else
+        echo -e "     ${GRAY}${label}${NC}   "
+      fi
+    done
+    echo ""
+    echo -e "  ${YELLOW}Press [ENTER] to confirm selection...${NC}"
+  }
+
   echo ""
-  echo -e "${CYAN}============================================================${NC}"
-  echo -e "${CYAN}  OMNIGATE AI -- Universal AI Governance Engine (v1.0.0)${NC}"
-  echo -e "${CYAN}============================================================${NC}"
-  echo ""
-  echo -e "${YELLOW}  Select your AI Assistant adapter:${NC}"
-  echo "    [1] Antigravity / Gemini"
-  echo "    [2] Claude Code"
-  echo "    [3] Cursor"
-  echo "    [4] Windsurf"
-  echo "    [5] GitHub Copilot"
-  echo "    [6] OpenAI Codex CLI"
-  echo "    [7] Aider"
-  echo "    [8] Continue.dev"
-  echo ""
-  read -p "  Choose option [1-8] (default: 1): " choice
-  case "$choice" in
-    1) ASSISTANT="antigravity" ;;
-    2) ASSISTANT="claude" ;;
-    3) ASSISTANT="cursor" ;;
-    4) ASSISTANT="windsurf" ;;
-    5) ASSISTANT="copilot" ;;
-    6) ASSISTANT="codex" ;;
-    7) ASSISTANT="aider" ;;
-    8) ASSISTANT="continue" ;;
-    *) ASSISTANT="antigravity" ;;
-  esac
+  # Hide cursor
+  tput civis 2>/dev/null || true
+
+  render_menu
+
+  while true; do
+    read -rsn1 key 2>/dev/null || break
+    if [[ $key == $'\x1b' ]]; then
+      read -rsn2 key 2>/dev/null || break
+      case $key in
+        '[A') # Up arrow
+          SELECTED_INDEX=$(( (SELECTED_INDEX - 1 + NUM_OPTIONS) % NUM_OPTIONS ))
+          ;;
+        '[B') # Down arrow
+          SELECTED_INDEX=$(( (SELECTED_INDEX + 1) % NUM_OPTIONS ))
+          ;;
+      esac
+    elif [[ $key == "" ]]; then # Enter key
+      break
+    fi
+
+    # Move cursor up 13 lines to redraw menu
+    printf "\033[13A"
+    render_menu
+  done
+
+  # Show cursor
+  tput cnorm 2>/dev/null || true
+
+  selected_pair="${OPTIONS[$SELECTED_INDEX]}"
+  ASSISTANT="${selected_pair#*:}"
 fi
 
 mkdir -p "$TARGET_DIR"

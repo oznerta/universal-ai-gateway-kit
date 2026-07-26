@@ -11,7 +11,7 @@
 ## Startup Protocol (Session Start)
 
 1. **Always-On Rules**: Read `.omnigate/rules/hard-stops.md` and `.omnigate/rules/secret-handling.md` on every session startup.
-2. **Project Context Intake**: Check `.omnigate/PROJECT-CONTEXT.md` for project identity, stack, and active sprint items.
+2. **Single Source of Truth**: Read `.omnigate/PROJECT-CONTEXT.md` for project identity, tech stack, phased roadmap, system architecture, database schema, and living project memory.
    * **Auto-Discovery**: If `.omnigate/PROJECT-CONTEXT.md` contains `<AUTO_DETECT>`, automatically inspect manifest files (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`, etc.) to discover the tech stack, test runners, and build commands.
 3. **Task-Gated Rule Loading**: Read domain-specific rules from `.omnigate/rules/` strictly when triggered by the task gates below.
 

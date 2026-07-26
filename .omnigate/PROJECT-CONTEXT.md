@@ -1,51 +1,74 @@
-# Project Context
+# Project Context & Living Blueprint
 
-Durable, non-secret facts about this project. AI agents read this file before making changes.
-
-> **Plug-and-Play Note**: If any field is `<AUTO_DETECT>`, the AI assistant will automatically inspect project files (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, etc.) to discover tech stack, linting, and build commands.
-
-Never store secrets here. Use placeholders such as `<HOSTING_RESOURCE>`, `<DATABASE_NAME>`, `<DATABASE_USER>`, and `<TICKET_URL>`.
+> **Single Source of Truth** for project identity, tech stack, phased roadmap, system architecture, database schema, and living project memory.
 
 ---
 
-## 1. Basic Project Identity
+## 1. Basic Project Identity & Commands
 
-- Project Name: `<PROJECT_NAME>`
-- Description / Purpose: `<PROJECT_DESCRIPTION>`
-- Repository URL: [Repository](<REPOSITORY_URL>)
-- Issue Tracker: [Project Board](<TICKET_URL>)
-
----
-
-## 2. Tech Stack & Architecture
-
-- Primary Language: `<AUTO_DETECT>` (e.g. TypeScript, Python, Go, Rust, C#, Java)
-- Web/Backend Framework: `<AUTO_DETECT>` (e.g. Next.js, Express, FastAPI, Django, Gin)
-- Frontend Framework & Styling: `<AUTO_DETECT>` (e.g. React, Vue, Svelte, Tailwind, CSS Modules)
-- Database / Storage Engine: `<AUTO_DETECT>` (e.g. PostgreSQL, MySQL, SQLite, MongoDB, Redis, Supabase)
-- ORM / Data Layer: `<AUTO_DETECT>` (e.g. Prisma, Drizzle, EF Core, SQLAlchemy, TypeORM, Raw SQL)
-- Authentication Model: `<AUTO_DETECT>` (e.g. JWT, OAuth2, NextAuth, Supabase Auth, Auth0, Entra ID)
+- **Project Name**: `<PROJECT_NAME>`
+- **Description**: `<SHORT_DESCRIPTION>`
+- **Repository URL**: `<REPO_URL>`
+- **Primary Tech Stack**: `<AUTO_DETECT>` (e.g. TypeScript, Node.js, React, PostgreSQL)
+- **Validation Commands**:
+  - **Build**: `<AUTO_DETECT>` (e.g. `npm run build` / `cargo build` / `go build`)
+  - **Unit Tests**: `<AUTO_DETECT>` (e.g. `npm test` / `pytest` / `go test ./...`)
+  - **Linter**: `<AUTO_DETECT>` (e.g. `npm run lint` / `flake8` / `golangci-lint`)
 
 ---
 
-## 3. Developer Commands
+## 2. Phased Implementation Roadmap & Active Sprint
 
-- Build Command: `<AUTO_DETECT>` (e.g. `npm run build`, `go build`, `cargo build`)
-- Test Command: `<AUTO_DETECT>` (e.g. `npm test`, `pytest`, `go test ./...`)
-- Lint / Format Command: `<AUTO_DETECT>` (e.g. `npm run lint`, `ruff check .`)
-- Local Dev Command: `<AUTO_DETECT>` (e.g. `npm run dev`, `python main.py`)
+```mermaid
+gantt
+    title Implementation Phase Roadmap
+    dateFormat YYYY-MM-DD
+    section Phase 1: MVP Setup
+    Auth & DB Setup :p1, 2026-08-01, 7d
+```
+
+- [ ] **Phase 1: MVP Foundation & Database Setup**
+- [ ] **Phase 2: Core Domain Logic & API Endpoints**
+- [ ] **Phase 3: Frontend UI Components & State Binding**
+- [ ] **Phase 4: Testing, Observability & Production Release**
 
 ---
 
-## 4. Current Sprint / Active Tasks
+## 3. System Architecture Diagram
 
-- [ ] Task 1: `<TASK_DESCRIPTION>`
-  - Success criteria: `<SUCCESS_CRITERIA>`
-- [ ] Task 2: `<TASK_DESCRIPTION>`
-  - Success criteria: `<SUCCESS_CRITERIA>`
+```mermaid
+graph TD
+    Client[Client Browser / Mobile] --> API[Backend API Service]
+    API --> Auth[Authentication Provider]
+    API --> DB[(Database Store)]
+```
 
 ---
 
-## 5. Scope & Non-Goals
+## 4. Database Schema & Entity Relationships (ERD)
 
-- Out of scope / Deferred features: `<NON_GOALS>`
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : has
+    USERS {
+        uuid id PK
+        string email UK
+        string password_hash
+        datetime created_at
+    }
+    SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        string token UK
+    }
+```
+
+---
+
+## 5. Living Memory (ADRs & Project Gotchas)
+
+### Architectural Decision Records (ADR)
+- **[ADR-001] Initial Setup**: Record tech stack choices, ORM selection, and architectural trade-offs here.
+
+### Gotchas & Lessons Learned
+- **[Gotcha] Example**: Record environment quirks or library edge cases discovered during coding.

@@ -95,6 +95,21 @@ switch ($Assistant.ToLower()) {
   default    { Fetch-GatewayFile "adapters/antigravity/AGENTS.md" "AGENTS.md" }
 }
 
+# Secret Shielding (.gitignore)
+$GitignoreFile = Join-Path $TargetDir ".gitignore"
+$ShieldBlock = "`n# OmniGate AI Secret Protection`n.env`n.env.*`n*.pem`n*.key`nsecrets.*`ncredentials.json`n.mcp.json"
+
+if (Test-Path $GitignoreFile) {
+  $Content = Get-Content $GitignoreFile -Raw
+  if (-not ($Content -like "*OmniGate AI Secret Protection*")) {
+    Add-Content -Path $GitignoreFile -Value $ShieldBlock
+    Write-Host "  SHIELD Appended secret protection rules to .gitignore" -ForegroundColor Green
+  }
+} else {
+  Set-Content -Path $GitignoreFile -Value $ShieldBlock.Trim()
+  Write-Host "  SHIELD Created .gitignore with secret protection rules" -ForegroundColor Green
+}
+
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Cyan
 Write-Host "  OmniGate AI installed successfully!" -ForegroundColor Green

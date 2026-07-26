@@ -87,6 +87,18 @@ case "$ASSISTANT" in
   *) fetch_file "adapters/antigravity/AGENTS.md" && mv "$TARGET_DIR/adapters/antigravity/AGENTS.md" "$TARGET_DIR/AGENTS.md" && rmdir "$TARGET_DIR/adapters/antigravity" "$TARGET_DIR/adapters" 2>/dev/null || true ;;
 esac
 
+# 3. Secret Shielding (.gitignore)
+GITIGNORE_FILE="$TARGET_DIR/.gitignore"
+if [ -f "$GITIGNORE_FILE" ]; then
+  if ! grep -q "OmniGate AI Secret Protection" "$GITIGNORE_FILE"; then
+    printf "\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json\n" >> "$GITIGNORE_FILE"
+    echo -e "  ${GREEN}SHIELD${NC} Appended secret protection rules to .gitignore"
+  fi
+else
+  printf "# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json\n" > "$GITIGNORE_FILE"
+  echo -e "  ${GREEN}SHIELD${NC} Created .gitignore with secret protection rules"
+fi
+
 echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}  OmniGate AI installed successfully!${NC}"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"

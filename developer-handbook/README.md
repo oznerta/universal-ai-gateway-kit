@@ -9,6 +9,7 @@ Human-facing guides for developers using the Universal AI Agent Gateway Kit acro
 
 ## Prompts
 
+- [prompts/PROJECT_INTAKE_PROMPT.md](prompts/PROJECT_INTAKE_PROMPT.md) — Intake prompt to generate project timelines, Mermaid diagrams, and feature specs from documents in `.omnigate/docs/`.
 - [prompts/DAY_START_PROMPT.md](prompts/DAY_START_PROMPT.md) — Daily session start primer: set model tier, confirm sprint items, and enforce lazy context loading.
 - [prompts/DAY_HANDOFF_PROMPT.md](prompts/DAY_HANDOFF_PROMPT.md) — Session handoff prompts (mid-session, end-of-day, and developer-to-developer), each paired with its resume prompt.
 - [prompts/GIT_PROMPTS.md](prompts/GIT_PROMPTS.md) — Copy-ready prompts for Git and GitHub workflows: sync, branch, Pull Request, promotion, and release.

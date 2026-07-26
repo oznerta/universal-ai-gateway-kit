@@ -40,9 +40,10 @@ OmniGate AI uses the **Principle of Progressive Disclosure**:
 
 ## 🌟 Key Features
 
-- **Zero External Dependencies**: 100% pure markdown rules — no runtime npm/pip packages, background daemons, or server dependencies.
+- **Zero External Dependencies**: Works out of the box with any language, framework, database, or ORM — pure markdown rules, no code libraries.
+- **One-Line Direct GitHub Installers**: Install directly into any project using `npx github:oznerta/universal-ai-gateway-kit`, PowerShell, or Bash without downloading third-party npm packages.
 - **Single Source of Truth Context (`PROJECT-CONTEXT.md`)**: Consolidates tech stack auto-discovery, phased roadmap (Mermaid `gantt`), system architecture (Mermaid `graph TD`), ERD database schema (Mermaid `erDiagram`), and living project memory (ADRs & gotchas) into one clean file.
-- **One-Line Remote Installers**: Install into any project via `npx omnigate-ai`, PowerShell, or Bash in under 10 seconds.
+- **Clean Folder Organization**: All assistant adapters are grouped neatly in `adapters/` subdirectories (`adapters/claude/`, `adapters/cursor/`, `adapters/windsurf/`, `adapters/antigravity/`, etc.) keeping project roots uncluttered.
 - **Auto-Secret Shielding**: Installers automatically check and append secret protection rules (`.env*`, `*.pem`, `*.key`, `secrets.*`) to your target project's `.gitignore`.
 - **Pre-Commit Hook Safeguard**: Includes an optional Git pre-commit hook script (`.omnigate/hooks/pre-commit`) that blocks commits containing staged secrets or unverified code.
 - **12 Core Governance Rules**: Production readiness, secret safety, database migrations, UI/UX quality, API resilience, Git workflow, AI safety, testing, observability, dependency management, and performance.
@@ -118,30 +119,21 @@ OMNIGATE.md                     ← Master Authoritative Loader (v1.0.0)
 
 ## 🚀 Quickstart & Installation
 
-### Option 1: `npx` Interactive Setup (Node / JS / TS)
-Open a terminal in your project directory and run:
+See [QUICKSTART.md](QUICKSTART.md) for full instructions.
 
+### Option 1: `npx` (Direct from GitHub — Zero setup required)
 ```bash
-npx omnigate-ai
+npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
 ```
-The installer wizard will prompt:
-1. *"Select your AI assistant"* (Antigravity, Claude, Cursor, Windsurf, Copilot, etc.)
-2. *"Enter Project Name"*
 
-It will automatically copy `OMNIGATE.md`, `.omnigate/`, and your assistant adapter into place, update `.omnigate/PROJECT-CONTEXT.md` with your project name, and shield your `.gitignore`!
-
----
-
-### Option 2: One-Line PowerShell (Windows Native)
+### Option 2: PowerShell (Windows Native)
 ```powershell
-Invoke-RestMethod -Uri "https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
+Invoke-RestMethod -Uri "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
 ```
 
----
-
-### Option 3: One-Line Bash (macOS / Linux / Git Bash)
+### Option 3: Bash (macOS / Linux Native)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
+curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
 ```
 
 ---

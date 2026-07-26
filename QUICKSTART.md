@@ -8,22 +8,22 @@ Get **OmniGate AI** running in any project in under 10 seconds.
 
 Choose your preferred way to install OmniGate directly into your project:
 
-### Option A: `npx` (Easiest for Node/JS/TS projects)
+### Option A: `npx github:...` (Easiest for Node/JS/TS projects — No install needed)
 
 Open your project terminal and run:
 
 ```bash
-npx omnigate-ai --assistant antigravity
+npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
 ```
 
 > **Supported Assistant Values**: `antigravity`, `claude`, `cursor`, `windsurf`, `copilot`, `codex`, `aider`, `continue`.
 
 ---
 
-### Option B: PowerShell One-Liner (Windows)
+### Option B: PowerShell One-Liner (Windows Native)
 
 ```powershell
-Invoke-RestMethod -Uri "https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
+Invoke-RestMethod -Uri "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1" -OutFile "$env:TEMP\install.ps1"; & "$env:TEMP\install.ps1" -TargetDir "." -Assistant antigravity
 ```
 
 ---
@@ -31,7 +31,7 @@ Invoke-RestMethod -Uri "https://raw.githubusercontent.com/YOUR_USERNAME/universa
 ### Option C: Bash One-Liner (macOS / Linux / Git Bash)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
+curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
 ```
 
 ---

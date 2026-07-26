@@ -17,7 +17,7 @@ NC='\033[0m'
 
 TARGET_DIR="."
 ASSISTANT="antigravity"
-RAW_BASE="https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main"
+RAW_BASE="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

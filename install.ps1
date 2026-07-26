@@ -22,7 +22,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RawBase = "https://raw.githubusercontent.com/YOUR_USERNAME/universal-ai-gateway-kit/main"
+$RawBase = "https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 if (-not (Test-Path $TargetDir)) {
   New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null

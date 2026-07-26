@@ -1,5 +1,5 @@
 {
-  "name": "omnigate-ai",
+  "name": "@oznerta/omnigate-ai",
   "version": "1.0.0",
   "description": "Universal, zero-dependency AI agent governance framework for Claude, Cursor, Windsurf, Antigravity, Copilot, Codex, Aider, and Continue.",
   "bin": {

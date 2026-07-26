@@ -1,6 +1,6 @@
 # OmniGate AI
 
-> **v1.0.0** · Universal Portable Governance System for AI Coding Assistants · Zero Dependencies
+> **v1.0.0** · Universal Portable Governance System for AI Coding Assistants · Zero External Dependencies
 
 **OmniGate AI** is a lightweight, zero-dependency, open-source AI governance framework designed to be dropped into any software repository (Web apps, REST APIs, Mobile apps, CLI tools, Microservices, Monorepos).
 
@@ -32,8 +32,8 @@ Standard AI configuration files (like massive `.cursorrules` or 50,000-token sys
 
 ### The OmniGate Solution: Progressive Disclosure
 OmniGate AI uses the **Principle of Progressive Disclosure**:
-- Session startup loads **only 2 lightweight rules** (`hard-stops.md` and `secret-handling.md`) and your single context file (`PROJECT-CONTEXT.md`), taking under 2,000 tokens.
-- Domain-specific rules (Database, API, UI, Testing, Observability, Security) are loaded dynamically **only when your task triggers their specific gate**.
+- Session startup loads **only 2 lightweight rules** (`hard-stops.md` and `secret-handling.md`) and your single context file (`PROJECT-CONTEXT.md`), taking under 1,500 tokens.
+- Domain-specific rules (Database, API, UI, Testing, Observability, Security, Git Workflow) are loaded dynamically **only when your task triggers their specific gate**.
 - **Result**: Up to **90% reduction in prompt token usage**, faster response latency, sharper reasoning, and 100% multi-assistant portability.
 
 ---
@@ -41,8 +41,11 @@ OmniGate AI uses the **Principle of Progressive Disclosure**:
 ## 🌟 Key Features
 
 - **Zero External Dependencies**: Works out of the box with any language, framework, database, or ORM — pure markdown rules, no code libraries.
-- **One-Line Direct GitHub Installers**: Install directly into any project using `npx github:oznerta/universal-ai-gateway-kit`, PowerShell, or Bash without downloading third-party npm packages.
-- **Single Source of Truth Context (`PROJECT-CONTEXT.md`)**: Consolidates tech stack auto-discovery, phased roadmap (Mermaid `gantt`), system architecture (Mermaid `graph TD`), ERD database schema (Mermaid `erDiagram`), and living project memory (ADRs & gotchas) into one clean file.
+- **Instant Drop-In Installation**: Install directly into any project using PowerShell, Bash, or `npx` in seconds.
+- **Single Source of Truth Context (`PROJECT-CONTEXT.md`)**: Consolidates tech stack auto-discovery, phased roadmap (Mermaid `gantt`), system architecture (Mermaid `graph TD`), ERD database schema (Mermaid `erDiagram`), navigation tree, entity registry, roles & tenancy matrix, and living project memory (ADRs & gotchas).
+- **UI/UX Design System Skill Suite (`.omnigate/skills/ui-ux-design/`)**: Production-grade design tokens (brand palette, surface scale, status tints, typography hierarchy, 4px/8px spacing grid, radii, shadows, WCAG AA accessibility, density modes, brand identity guidelines, and viewport-locked no-scroll component layout patterns).
+- **Universal Drop-In Command Shortcuts (`.omnigate/commands/`)**: Executable chat prompts for fresh project startup (`fresh-project-start.md`), end-of-task closeout validation & PR package handoff (`verified-closeout.md`), and automated documentation (`document-code.md`).
+- **Git & PR Review Governance**: Strict safety rules preventing silent commits/pushes. Enforces Conventional Commit proposals, diff summaries, and pre-formatted GitHub PR creation URLs.
 - **Clean Folder Organization**: All assistant adapters are grouped neatly in `adapters/` subdirectories (`adapters/claude/`, `adapters/cursor/`, `adapters/windsurf/`, `adapters/antigravity/`, etc.) keeping project roots uncluttered.
 - **Auto-Secret Shielding**: Installers automatically check and append secret protection rules (`.env*`, `*.pem`, `*.key`, `secrets.*`) to your target project's `.gitignore`.
 - **Pre-Commit Hook Safeguard**: Includes an optional Git pre-commit hook script (`.omnigate/hooks/pre-commit`) that blocks commits containing staged secrets or unverified code.
@@ -74,7 +77,7 @@ All adapters bootstrap the same master loader ([OMNIGATE.md](file:///OMNIGATE.md
 OMNIGATE.md                     ← Master Authoritative Loader (v1.0.0)
 │
 ├── .omnigate/                  ← Core Governance Engine
-│   ├── PROJECT-CONTEXT.md        ← Single Source of Truth (Stack, Roadmap, Arch, ERD Schema & ADRs)
+│   ├── PROJECT-CONTEXT.md        ← Single Source of Truth (Stack, Roadmap, Arch, ERD, Nav Tree & ADRs)
 │   ├── rules/                    ← 12 Task-Gated Governance Rule Files
 │   │   ├── hard-stops.md             (Always loaded on startup)
 │   │   ├── secret-handling.md        (Always loaded on startup)
@@ -88,6 +91,12 @@ OMNIGATE.md                     ← Master Authoritative Loader (v1.0.0)
 │   │   ├── observability.md          (OBS gate)
 │   │   ├── dependency-management.md  (DEPS gate)
 │   │   └── performance.md            (PERF gate)
+│   ├── skills/                   ← Modular Skill Suites
+│   │   └── ui-ux-design/             (Design Tokens, Brand Identity, Component Patterns, Assets)
+│   ├── commands/                 ← Drop-In Command Shortcuts
+│   │   ├── fresh-project-start.md
+│   │   ├── verified-closeout.md
+│   │   └── document-code.md
 │   ├── agents/                   ← 6 Subagent Personas
 │   │   ├── code-reviewer.md
 │   │   ├── database-architect.md
@@ -109,6 +118,11 @@ OMNIGATE.md                     ← Master Authoritative Loader (v1.0.0)
 │   └── continue/                     .continuerules
 │
 ├── developer-handbook/           ← Human Developer Guides & Prompts
+│   ├── README.md                     (Master Handbook index)
+│   ├── getting-started/             (HOW_TO_USE.md, WORKING_WITH_AI.md)
+│   ├── guidelines/                  (APPROVED_PLUGINS.md, DO_AND_DO_NOT.md, MODEL-ROUTING.md)
+│   ├── prompts/                     (DAY_START_PROMPT.md, DAY_HANDOFF_PROMPT.md, GIT_PROMPTS.md, etc.)
+│   └── reference/                   (PROJECT-CONTEXT-UNDERSTANDING.md, CREDIT-OPTIMIZATION.md, etc.)
 ├── bin/cli.js                    ← npx CLI setup wizard
 ├── package.json                  ← npm package manifest
 ├── QUICKSTART.md                 ← Fast onboarding guide
@@ -138,7 +152,7 @@ curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/ma
 ### 1. Project Intake (60 Seconds)
 Open `.omnigate/PROJECT-CONTEXT.md` and verify basic details:
 - Leave **Tech Stack** fields as `<AUTO_DETECT>`. Your AI assistant automatically inspects `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, etc.
-- Add active sprint tasks under Section 2.
+- Add active sprint tasks under Section 3.
 
 ### 2. Session Start Protocol
 At the beginning of your pair programming session, send this primer prompt to your AI assistant:
@@ -152,7 +166,8 @@ Then read active Current Sprint Tasks in .omnigate/PROJECT-CONTEXT.md. Let's beg
 As you code, your AI assistant dynamically reads specific rules from `.omnigate/rules/` only when triggered by task gates:
 - **Writing APIs** → Triggers `API` gate (`api-and-services.md`).
 - **Database Schemas & ORM** → Triggers `DB` gate (`database-and-data.md`).
-- **Writing Tests** → Triggers `TEST` gate (`testing-strategy.md`).
+- **Building UI Screens** → Triggers `UI` gate (`skills/ui-ux-design/SKILL.md`).
+- **Git Commits & PRs** → Triggers `GIT` gate (`git-and-workflow.md`).
 
 ### 4. Invoking Subagent Personas
 When you need specialized reviews, prompt your AI assistant to assume a persona:

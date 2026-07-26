@@ -8,21 +8,9 @@ Get **OmniGate AI** running in any project in under 10 seconds.
 
 Choose your preferred way to install OmniGate directly into your project:
 
-### Option A: `npx github:...` (Easiest for Node/JS/TS projects — No install needed)
+### Option 1: PowerShell One-Liner (Windows Native — Recommended)
 
-Open your project terminal and run:
-
-```bash
-npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
-```
-
-> **Supported Assistant Values**: `antigravity`, `claude`, `cursor`, `windsurf`, `copilot`, `codex`, `aider`, `continue`.
-
----
-
-### Option A: PowerShell One-Liner (Windows Native — 1 Second Setup)
-
-Open PowerShell in your project folder (`TxtGrph`) and run:
+Open PowerShell in your project folder and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.ps1 | iex
@@ -30,13 +18,25 @@ irm https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/inst
 
 ---
 
-### Option C: Bash One-Liner (macOS / Linux / Git Bash)
+### Option 2: Bash One-Liner (macOS / Linux / Git Bash)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main/install.sh | bash -s -- . --assistant antigravity
 ```
 
 ---
+
+### Option 3: `npx github:...` (macOS / Linux Node Environments)
+
+Open your project terminal and run:
+
+```bash
+npx github:oznerta/universal-ai-gateway-kit --assistant antigravity
+```
+
+---
+
+
 
 ## 📁 2. What Gets Installed Into Your Project
 

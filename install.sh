@@ -6,20 +6,19 @@ ESC=$'\x1b'
 R="${ESC}[0m"; B="${ESC}[1m"; D="${ESC}[2m"
 C="${ESC}[36m"; BC="${ESC}[96m"; M="${ESC}[35m"; BM="${ESC}[95m"
 G="${ESC}[32m"; BG="${ESC}[92m"; Y="${ESC}[93m"; W="${ESC}[97m"
-HC="${ESC}[?25l"; SC="${ESC}[?25h"; Up2="${ESC}[2A"; Up8="${ESC}[8A"; ClrD="${ESC}[0J"
+HC="${ESC}[?25l"; SC="${ESC}[?25h"; Up8="${ESC}[8A"; ClrD="${ESC}[0J"
 Highlight="${ESC}[30;46m"
 
 cH=$'\xe2\x94\x80'; cPlay=$'\xe2\x96\xb6'; cArrow=$'\xc2\xbb'
 X=$'\xe2\x96\x88'; BlockDark=$'\xe2\x96\x93'; BlockLight=$'\xe2\x96\x91'
 SpinChars=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 
-TARGET_DIR="."; ASSISTANT=""; PROJECT_TYPE=""
+TARGET_DIR="."; ASSISTANT=""
 RAW="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --assistant) ASSISTANT="$2"; shift 2 ;;
-    --project-type|--type) PROJECT_TYPE="$2"; shift 2 ;;
     -*) shift ;;
     *) TARGET_DIR="$1"; shift ;;
   esac
@@ -37,12 +36,6 @@ OPTS=(
 )
 NUM=${#OPTS[@]}
 
-TYPE_OPTS=(
-  "Existing Codebase (Lean & Fast):existing:Drop-in governance rules & commands for existing projects"
-  "Fresh / New Project (Full Blueprint):new:Full gateway + developer handbook & intake guides"
-)
-TYPE_NUM=${#TYPE_OPTS[@]}
-
 print_header() {
   local line43=""
   for ((i=0; i<43; i++)); do line43+="$cH"; done
@@ -59,7 +52,7 @@ if [ -z "$ASSISTANT" ]; then
   SEL=0
   clear 2>/dev/null || true
   print_header
-  echo -e "   ${W}${B}STEP 1: SELECT YOUR AI ASSISTANT ADAPTER${R}"
+  echo -e "   ${W}${B}SELECT YOUR AI ASSISTANT ADAPTER${R}"
   echo -e "   ${D}Navigate with Up/Down Arrow keys, press Enter.${R}"
   echo ""
 
@@ -68,7 +61,7 @@ if [ -z "$ASSISTANT" ]; then
       local item="${OPTS[i]}"
       local name="${item%%:*}"
       local namePad
-      printf -v namePad "%-22s" "$name"
+      printf -v namePad "%-20s" "$name"
 
       if [ $i -eq $SEL ]; then
         echo -e "   ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R}"
@@ -101,59 +94,6 @@ if [ -z "$ASSISTANT" ]; then
   ASSISTANT="${rest%%:*}"
 fi
 
-# ── Interactive Project Type Selector ──
-if [ -z "$PROJECT_TYPE" ]; then
-  echo -ne "$HC"
-  TYPE_SEL=0
-  clear 2>/dev/null || true
-  print_header
-  echo -e "   ${W}${B}STEP 2: SELECT PROJECT TYPE${R}"
-  echo -e "   ${D}Choose deployment scope for your codebase.${R}"
-  echo ""
-
-  draw_type_menu() {
-    for ((i=0; i<TYPE_NUM; i++)); do
-      local item="${TYPE_OPTS[i]}"
-      local name="${item%%:*}"
-      local namePad
-      printf -v namePad "%-40s" "$name"
-
-      if [ $i -eq $TYPE_SEL ]; then
-        echo -e "   ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R}"
-      else
-        echo -e "     ${D}${namePad}${R}"
-      fi
-    done
-  }
-
-  draw_type_menu
-  while true; do
-    read -rsn1 key 2>/dev/null || break
-    if [[ $key == $'\x1b' ]]; then
-      read -rsn2 key 2>/dev/null || break
-      case $key in
-        '[A') TYPE_SEL=$(( (TYPE_SEL - 1 + TYPE_NUM) % TYPE_NUM )) ;;
-        '[B') TYPE_SEL=$(( (TYPE_SEL + 1) % TYPE_NUM )) ;;
-      esac
-    elif [[ $key == "" ]]; then
-      break
-    else
-      continue
-    fi
-    echo -ne "${Up2}${ClrD}"
-    draw_type_menu
-  done
-  echo -ne "$SC"
-  selected_type_pair="${TYPE_OPTS[$TYPE_SEL]}"
-  rest_type="${selected_type_pair#*:}"
-  PROJECT_TYPE="${rest_type%%:*}"
-fi
-
-case "${PROJECT_TYPE,,}" in
-  new|fresh) PROJECT_TYPE="new" ;;
-  *)          PROJECT_TYPE="existing" ;;
-esac
-
 # ── Deployment Sequence ──
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
@@ -167,7 +107,6 @@ echo -e "   ${BM}${B}DEPLOYING OMNIGATE AI${R}"
 echo -e "   ${BC}${line43}${R}"
 echo -e "   ${D}Target  :${R} ${W}${TARGET_DIR}${R}"
 echo -e "   ${D}Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
-echo -e "   ${D}Scope   :${R} ${Y}${B}${PROJECT_TYPE^^}${R}"
 echo ""
 
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -201,25 +140,20 @@ FILES=(
   ".omnigate/skills/ui-ux-design/reference/design-tokens.md"
   ".omnigate/skills/ui-ux-design/reference/brand-identity.md"
   ".omnigate/skills/ui-ux-design/reference/component-patterns.md"
+  "developer-handbook/README.md"
+  "developer-handbook/getting-started/HOW_TO_USE.md"
+  "developer-handbook/getting-started/WORKING_WITH_AI.md"
+  "developer-handbook/guidelines/APPROVED_PLUGINS.md"
+  "developer-handbook/guidelines/DO_AND_DO_NOT.md"
+  "developer-handbook/guidelines/MODEL-ROUTING.md"
+  "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md"
+  "developer-handbook/prompts/DAY_START_PROMPT.md"
+  "developer-handbook/prompts/GIT_PROMPTS.md"
+  "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md"
+  "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md"
+  "developer-handbook/reference/CREDIT-OPTIMIZATION.md"
+  "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
 )
-
-if [ "$PROJECT_TYPE" == "new" ]; then
-  FILES+=(
-    "developer-handbook/README.md"
-    "developer-handbook/getting-started/HOW_TO_USE.md"
-    "developer-handbook/getting-started/WORKING_WITH_AI.md"
-    "developer-handbook/guidelines/APPROVED_PLUGINS.md"
-    "developer-handbook/guidelines/DO_AND_DO_NOT.md"
-    "developer-handbook/guidelines/MODEL-ROUTING.md"
-    "developer-handbook/prompts/DAY_HANDOFF_PROMPT.md"
-    "developer-handbook/prompts/DAY_START_PROMPT.md"
-    "developer-handbook/prompts/GIT_PROMPTS.md"
-    "developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md"
-    "developer-handbook/reference/PROJECT-CONTEXT-UNDERSTANDING.md"
-    "developer-handbook/reference/CREDIT-OPTIMIZATION.md"
-    "developer-handbook/reference/CONTEXT-COST-FIX-MIGRATION-NOTES.md"
-  )
-fi
 
 case "${ASSISTANT,,}" in
   claude)   AS="adapters/claude/CLAUDE.md"; AD="CLAUDE.md" ;;
@@ -298,14 +232,10 @@ show_ok() {
 show_ok "Core Bootstrap"     "OMNIGATE.md (v1.0.0)"
 show_ok "Project Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
 show_ok "UI/UX Design Skill" ".omnigate/skills/ui-ux-design/"
+show_ok "Dev Handbook"       "developer-handbook/ (13 Guides)"
 show_ok "Governance Engine"  "12 Task-Gated Rules Active"
 show_ok "Reviewer Agents"    "6 Autonomous Subagents"
 show_ok "Command Shortcuts"  "3 Drop-In Commands"
-
-if [ "$PROJECT_TYPE" == "new" ]; then
-  show_ok "Dev Handbook"     "developer-handbook/ (13 Guides)"
-fi
-
 show_ok "Assistant Adapter"  "$AD"
 show_ok "Secret Shielding"   "Protected via .gitignore"
 
@@ -313,14 +243,7 @@ echo ""
 echo -e "   ${BG}${B}OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING${R}"
 echo -e "   ${BC}${line43}${R}"
 echo ""
-
-if [ "$PROJECT_TYPE" == "existing" ]; then
-  echo -e "   ${W}${B}Next Steps for Existing Project:${R}"
-  echo -e "     ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W} and fill in your tech stack${R}"
-  echo -e "     ${BC}2.${R} ${W}Prompt: ${Y}'Read OMNIGATE.md before starting'${R}"
-else
-  echo -e "   ${W}${B}Next Steps for Fresh / New Project:${R}"
-  echo -e "     ${BC}1.${R} ${W}Open ${BC}developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md${W}${R}"
-  echo -e "     ${BC}2.${R} ${W}Prompt: ${Y}'Read developer-handbook/prompts/PROJECT_INTAKE_PROMPT.md and run fresh project intake'${R}"
-fi
+echo -e "   ${W}${B}Next Steps:${R}"
+echo -e "     ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W} and fill in your tech stack${R}"
+echo -e "     ${BC}2.${R} ${W}Prompt: ${Y}'Read OMNIGATE.md before starting'${R}"
 echo ""

@@ -24,57 +24,48 @@ $Options = @(
 
 if ([string]::IsNullOrEmpty($Assistant)) {
   $SelectedIndex = 0
-  $IsInteractive = $true
+  
+  function Render-Menu {
+    param([int]$Selected)
+    Write-Host "============================================================" -ForegroundColor Cyan
+    Write-Host "  OMNIGATE AI -- Select AI Assistant (Use Up/Down Arrow Keys)" -ForegroundColor Cyan
+    Write-Host "============================================================" -ForegroundColor Cyan
+    Write-Host ""
 
-  try {
-    $null = [Console]::KeyAvailable
-  } catch {
-    $IsInteractive = $false
+    for ($i = 0; $i -lt $Options.Count; $i++) {
+      if ($i -eq $Selected) {
+        Write-Host "  > $($Options[$i].Name) " -ForegroundColor Black -BackgroundColor Cyan
+      } else {
+        Write-Host "    $($Options[$i].Name) " -ForegroundColor Gray
+      }
+    }
+    Write-Host ""
+    Write-Host "  Press [ENTER] to confirm selection..." -ForegroundColor Yellow
   }
 
-  if ($IsInteractive) {
-    [Console]::CursorVisible = $false
-    Write-Host ""
-    
-    function Render-Menu {
-      param([int]$Selected)
-      Write-Host "============================================================" -ForegroundColor Cyan
-      Write-Host "  OMNIGATE AI -- Select AI Assistant (Use Up/Down Arrow Keys)" -ForegroundColor Cyan
-      Write-Host "============================================================" -ForegroundColor Cyan
-      Write-Host ""
+  Write-Host ""
+  Render-Menu $SelectedIndex
 
-      for ($i = 0; $i -lt $Options.Count; $i++) {
-        if ($i -eq $Selected) {
-          Write-Host "  > $($Options[$i].Name) " -ForegroundColor Black -BackgroundColor Cyan
-        } else {
-          Write-Host "    $($Options[$i].Name) " -ForegroundColor Gray
-        }
-      }
-      Write-Host ""
-      Write-Host "  Press [ENTER] to confirm selection..." -ForegroundColor Yellow
-    }
-
-    Render-Menu $SelectedIndex
-
-    while ($true) {
-      $Key = [Console]::ReadKey($true)
-      if ($Key.Key -eq [ConsoleKey]::UpArrow) {
+  while ($true) {
+    try {
+      $Key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+      if ($Key.VirtualKeyCode -eq 38) { # Up Arrow
         $SelectedIndex = ($SelectedIndex - 1 + $Options.Count) % $Options.Count
-      } elseif ($Key.Key -eq [ConsoleKey]::DownArrow) {
+      } elseif ($Key.VirtualKeyCode -eq 40) { # Down Arrow
         $SelectedIndex = ($SelectedIndex + 1) % $Options.Count
-      } elseif ($Key.Key -eq [ConsoleKey]::Enter) {
+      } elseif ($Key.VirtualKeyCode -eq 13) { # Enter
         break
       }
 
       [Console]::SetCursorPosition(0, [Console]::CursorTop - 13)
       Render-Menu $SelectedIndex
+    } catch {
+      $Assistant = "antigravity"
+      break
     }
-    
-    [Console]::CursorVisible = $true
-    $Assistant = $Options[$SelectedIndex].Key
-  } else {
-    $Assistant = "antigravity"
   }
+
+  $Assistant = $Options[$SelectedIndex].Key
 }
 
 Write-Host ""

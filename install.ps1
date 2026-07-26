@@ -6,76 +6,116 @@ if (-not (Test-Path $TargetDir)) { New-Item -ItemType Directory -Path $TargetDir
 $TargetDir = (Resolve-Path $TargetDir).Path
 
 $Opts = @(
-  @{N="Antigravity / Gemini";K="antigravity"}, @{N="Claude Code";K="claude"},
-  @{N="Cursor";K="cursor"}, @{N="Windsurf";K="windsurf"},
-  @{N="GitHub Copilot";K="copilot"}, @{N="OpenAI Codex CLI";K="codex"},
-  @{N="Aider";K="aider"}, @{N="Continue.dev";K="continue"}
+  @{ N = "Antigravity / Gemini"; K = "antigravity"; D = "Google DeepMind Agentic Pair Programming" },
+  @{ N = "Claude Code";          K = "claude";      D = "Anthropic Claude Terminal Assistant" },
+  @{ N = "Cursor";               K = "cursor";      D = "AI-Native Code Editor System" },
+  @{ N = "Windsurf";             K = "windsurf";    D = "Codeium Cascade AI Environment" },
+  @{ N = "GitHub Copilot";       K = "copilot";     D = "Microsoft Copilot Workspace Rules" },
+  @{ N = "OpenAI Codex CLI";     K = "codex";       D = "OpenAI Autonomous Codex Engine" },
+  @{ N = "Aider";                K = "aider";       D = "Git-Aware Terminal Pair Programmer" },
+  @{ N = "Continue.dev";         K = "continue";    D = "Open-Source IDE Extension Protocol" }
 )
 
-$BF = [string][char]0x2588
-$BL = [string][char]0x2591
-$BE = [string][char]0x2593
-$Sp = @("/", "-", "\", "|")
+# 100% Safe Pure 7-Bit ASCII + Char Hex Variables for PS 5.1 and PS 7+
+$E = [char]27
+$R = "$E`[0m"
+$B = "$E`[1m"
+$D = "$E`[2m"
+$C = "$E`[36m"
+$BC = "$E`[96m"
+$M = "$E`[35m"
+$BM = "$E`[95m"
+$G = "$E`[32m"
+$BG = "$E`[92m"
+$Y = "$E`[93m"
+$W = "$E`[97m"
+$HC = "$E`[?25l"
+$SC = "$E`[?25h"
+$Up8 = "$E`[8A"
+$ClrD = "$E`[0J"
+$Highlight = "$E`[30;46m"
 
-function Safe-CursorVisible([bool]$v) { try { [Console]::CursorVisible = $v } catch {} }
-function Safe-Clear { try { Clear-Host } catch {} }
-function Safe-GetTop { try { return [Console]::CursorTop } catch { return 0 } }
-function Safe-SetPos([int]$x, [int]$y) { try { [Console]::SetCursorPosition($x, $y) } catch {} }
+$cTL = [string][char]0x250C
+$cTR = [string][char]0x2510
+$cBL = [string][char]0x2514
+$cBR = [string][char]0x2518
+$cH  = [string][char]0x2500
+$cV  = [string][char]0x2502
+$cPlay = [string][char]0x25B6
+$cArrow = [string][char]0x00BB
 
-function Draw-Header {
+$BlockFull  = [string][char]0x2588
+$BlockDark  = [string][char]0x2593
+$BlockLight = [string][char]0x2591
+$SpinChars  = @("|", "/", "-", "\")
+
+function Print-Header {
+  $bar62 = $cH * 62
   Write-Host ""
-  Write-Host "  ================================================================" -ForegroundColor DarkCyan
-  Write-Host "     O M N I G A T E   A I                            v1.0.0    " -ForegroundColor Cyan
-  Write-Host "  ================================================================" -ForegroundColor DarkCyan
+  Write-Host "  $BC$cTL$bar62$cTR$R"
+  Write-Host "  $BC$cV$R                                                              $BC$cV$R"
+  Write-Host "  $BC$cV$R   $BM$B O M N I G A T E   A I$R   $D//$R   $C$B UNIVERSAL GOVERNANCE ENGINE$R  $BC$cV$R"
+  Write-Host "  $BC$cV$R   $D Autonomous Policy, Secret Shielding & Persona Gate v1.0 $R  $BC$cV$R"
+  Write-Host "  $BC$cV$R                                                              $BC$cV$R"
+  Write-Host "  $BC$cBL$bar62$cBR$R"
   Write-Host ""
 }
 
-# ── Assistant Selection Menu ──
+# ── Interactive Assistant Selector ──
 if ([string]::IsNullOrEmpty($Assistant)) {
-  Safe-CursorVisible $false
+  Write-Host $HC -NoNewline
   $Sel = 0
-  Safe-Clear
-  Draw-Header
-  Write-Host "  SELECT YOUR AI ASSISTANT" -ForegroundColor White
-  Write-Host "  Use arrow keys to navigate, Enter to confirm." -ForegroundColor DarkGray
-  Write-Host ""
-  $MenuTop = Safe-GetTop
+  try { Clear-Host } catch {}
+  Print-Header
 
-  function Draw-Menu([int]$S) {
+  Write-Host "  $W$B SELECT YOUR AI ASSISTANT ADAPTER $R"
+  Write-Host "  $D Navigate with Up/Down Arrow keys, press Enter to confirm.$R"
+  Write-Host ""
+
+  function Redraw-Menu([int]$Idx) {
     for ($i = 0; $i -lt $Opts.Count; $i++) {
-      $pad = $Opts[$i].N.PadRight(56)
-      if ($i -eq $S) { Write-Host "  > $pad" -ForegroundColor Black -BackgroundColor Cyan }
-      else { Write-Host "    $pad" -ForegroundColor DarkGray }
+      $opt = $Opts[$i]
+      $namePad = $opt.N.PadRight(22)
+      if ($i -eq $Idx) {
+        Write-Host "  $BC$cPlay$R $Highlight $namePad $R $BC$cArrow $($opt.D)$R"
+      } else {
+        Write-Host "    $D$namePad   $cArrow $($opt.D)$R"
+      }
     }
   }
 
-  Draw-Menu $Sel
+  Redraw-Menu $Sel
   while ($true) {
     try {
-      $k = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-      if ($k.VirtualKeyCode -eq 38) { $Sel = ($Sel - 1 + $Opts.Count) % $Opts.Count }
-      elseif ($k.VirtualKeyCode -eq 40) { $Sel = ($Sel + 1) % $Opts.Count }
-      elseif ($k.VirtualKeyCode -eq 13) { break }
-      else { continue }
-      Safe-SetPos 0 $MenuTop
-      Draw-Menu $Sel
+      $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+      if ($key.VirtualKeyCode -eq 38) { # Up
+        $Sel = ($Sel - 1 + $Opts.Count) % $Opts.Count
+      } elseif ($key.VirtualKeyCode -eq 40) { # Down
+        $Sel = ($Sel + 1) % $Opts.Count
+      } elseif ($key.VirtualKeyCode -eq 13) { # Enter
+        break
+      } else {
+        continue
+      }
+      Write-Host "$Up8$ClrD" -NoNewline
+      Redraw-Menu $Sel
     } catch {
       $Sel = 0
       break
     }
   }
-  Safe-CursorVisible $true
+  Write-Host $SC -NoNewline
   $Assistant = $Opts[$Sel].K
 }
 
-# ── Deploy phase ──
+# ── Deployment Sequence ──
+$bar62 = $cH * 62
 Write-Host ""
-Write-Host ""
-Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
-Write-Host "  DEPLOYING" -ForegroundColor White
-Write-Host "  ----------------------------------------------------------------" -ForegroundColor DarkCyan
-Write-Host "  Target   $TargetDir" -ForegroundColor DarkGray
-Write-Host "  Adapter  $($Assistant.ToUpper())" -ForegroundColor DarkGray
+Write-Host "  $BC$bar62$R"
+Write-Host "  $BM$B DEPLOYING OMNIGATE AI GOVERNANCE MATRIX $R"
+Write-Host "  $BC$bar62$R"
+Write-Host "  $D Target Directory :$R $W$TargetDir$R"
+Write-Host "  $D Selected Adapter :$R $BC$B$($Assistant.ToUpper())$R"
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
@@ -117,42 +157,31 @@ $Adapter = switch ($Assistant.ToLower()) {
 $TotalSteps = $Files.Count + 1
 $CurrentStep = 0
 
-function Show-Bar {
-  param(
-    [int]$StepNum,
-    [int]$MaxSteps,
-    [string]$Label
-  )
+function Render-Progress {
+  param([int]$StepNum, [int]$MaxSteps, [string]$Label)
   if ($MaxSteps -le 0) { $MaxSteps = 1 }
   $pct = [int]($StepNum * 100 / $MaxSteps)
-  $w = 36
-  $filledCount = [int]($pct * $w / 100)
-  $edgeChar = ""
-  $edgeLen = 0
-  if ($filledCount -gt 0 -and $filledCount -lt $w) {
-    $edgeChar = $BE
-    $edgeLen = 1
+  $barWidth = 32
+  $filled = [int]($pct * $barWidth / 100)
+  $edge = ""
+  if ($filled -gt 0 -and $filled -lt $barWidth) {
+    $edge = $BlockDark
+    $empty = $barWidth - $filled - 1
+  } else {
+    $empty = $barWidth - $filled
   }
-  $emptyCount = $w - $filledCount - $edgeLen
-  if ($emptyCount -lt 0) { $emptyCount = 0 }
+  if ($empty -lt 0) { $empty = 0 }
 
-  $bar = ($BF * $filledCount) + $edgeChar + ($BL * $emptyCount)
-  $spinnerChar = $Sp[$StepNum % 4]
+  $barStr = ($BlockFull * $filled) + $edge + ($BlockLight * $empty)
+  $spin = $SpinChars[$StepNum % $SpinChars.Count]
   $pctStr = $pct.ToString().PadLeft(3)
 
-  $line = "  $spinnerChar  $bar  $pctStr%   $Label"
-  try {
-    Write-Host ("`r" + $line.PadRight(76)) -NoNewline -ForegroundColor Cyan
-  } catch {
-    Write-Host "  [$StepNum/$MaxSteps] $Label" -ForegroundColor Cyan
-  }
+  $line = "  $BM$spin$R $BC$barStr$R $Y$pctStr%$R $D$Label$R"
+  Write-Host ("`r" + $line.PadRight(80)) -NoNewline
 }
 
-function Fetch-File {
-  param(
-    [string]$RelPath,
-    [string]$DestRelPath
-  )
+function Download-Component {
+  param([string]$RelPath, [string]$DestRelPath)
   if ([string]::IsNullOrEmpty($DestRelPath)) { $DestRelPath = $RelPath }
   $dp = Join-Path $TargetDir $DestRelPath
   $dd = Split-Path -Parent $dp
@@ -166,56 +195,57 @@ function Fetch-File {
   }
 }
 
-Safe-CursorVisible $false
+Write-Host $HC -NoNewline
 foreach ($fItem in $Files) {
   $CurrentStep++
-  $leafName = Split-Path $fItem -Leaf
-  Show-Bar -StepNum $CurrentStep -MaxSteps $TotalSteps -Label $leafName
-  Fetch-File -RelPath $fItem -DestRelPath $fItem
+  $leaf = Split-Path $fItem -Leaf
+  Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Compiling $leaf"
+  Download-Component -RelPath $fItem -DestRelPath $fItem
+  Start-Sleep -Milliseconds 20
 }
 $CurrentStep++
-Show-Bar -StepNum $CurrentStep -MaxSteps $TotalSteps -Label $Adapter.D
-Fetch-File -RelPath $Adapter.S -DestRelPath $Adapter.D
+Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Binding $($Adapter.D)"
+Download-Component -RelPath $Adapter.S -DestRelPath $Adapter.D
 
-Start-Sleep -Milliseconds 300
-try { Write-Host ("`r" + (" " * 78)) -NoNewline } catch {}
-try { Write-Host "`r" } catch {}
-Safe-CursorVisible $true
+Start-Sleep -Milliseconds 250
+Write-Host ("`r" + (" " * 80)) -NoNewline
+Write-Host "`r"
+Write-Host $SC -NoNewline
 
-# ── Cascade Results ──
-function Show-Ok {
-  param([string]$Title, [string]$Value)
-  Start-Sleep -Milliseconds 60
-  Write-Host "  [" -NoNewline -ForegroundColor DarkGray
-  Write-Host "OK" -NoNewline -ForegroundColor Green
-  Write-Host "] $($Title.PadRight(20)) $Value" -ForegroundColor Gray
-}
-
-Show-Ok -Title "Core Loader"       -Value "OMNIGATE.md"
-Show-Ok -Title "Context Blueprint"  -Value ".omnigate/PROJECT-CONTEXT.md"
-Show-Ok -Title "Governance Engine"  -Value "12 Task-Gated Rules"
-Show-Ok -Title "Reviewer Agents"    -Value "6 Subagent Reviewers"
-Show-Ok -Title "Assistant Adapter"  -Value $Adapter.D
-
-# .gitignore shielding
+# ── Secret Shielding (.gitignore) ──
 $gi = Join-Path $TargetDir ".gitignore"
 $shield = "`n# OmniGate AI Secret Protection`n.env`n.env.*`n*.pem`n*.key`nsecrets.*`ncredentials.json`n.mcp.json"
 if (Test-Path $gi) {
-  $existingContent = Get-Content $gi -Raw
-  if ($existingContent -notlike "*OmniGate AI Secret Protection*") {
-    Add-Content $gi $shield
-  }
+  $c = Get-Content $gi -Raw
+  if ($c -notlike "*OmniGate AI Secret Protection*") { Add-Content $gi $shield }
 } else {
   Set-Content $gi $shield.Trim()
 }
-Show-Ok -Title "Secret Shielding" -Value ".gitignore updated"
 
+# ── Staggered Matrix Cascade Reveal ──
+$Components = @(
+  @{ Name = "Core Bootstrap";     Val = "OMNIGATE.md (v1.0.0)" },
+  @{ Name = "Project Blueprint";  Val = ".omnigate/PROJECT-CONTEXT.md" },
+  @{ Name = "Governance Engine"; Val = "12 Task-Gated Rules Active" },
+  @{ Name = "Reviewer Agents";   Val = "6 Autonomous Subagents" },
+  @{ Name = "Assistant Adapter"; Val = $Adapter.D },
+  @{ Name = "Secret Shielding";  Val = "Protected via .gitignore" }
+)
+
+foreach ($comp in $Components) {
+  Start-Sleep -Milliseconds 60
+  $namePadded = $comp.Name.PadRight(20)
+  $valPadded = $comp.Val
+  Write-Host "  $BC`[$BG`+$BC`]$R $W$namePadded$R $D$cArrow$R $BC$valPadded$R"
+}
+
+$box62 = $cH * 62
 Write-Host ""
-Write-Host "  ================================================================" -ForegroundColor DarkCyan
-Write-Host "     INSTALLATION COMPLETE" -ForegroundColor Green
-Write-Host "  ================================================================" -ForegroundColor DarkCyan
+Write-Host "  $BG$cTL$box62$cTR$R"
+Write-Host "  $BG$cV  $W$B GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING  $R$BG$cV$R"
+Write-Host "  $BG$cBL$box62$cBR$R"
 Write-Host ""
-Write-Host "  Next:" -ForegroundColor White
-Write-Host "    1. Review .omnigate/PROJECT-CONTEXT.md" -ForegroundColor DarkGray
-Write-Host "    2. Start coding with your AI assistant" -ForegroundColor DarkGray
+Write-Host "  $W$B Next Steps:$R"
+Write-Host "    $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W to verify your stack.$R"
+Write-Host "    $BC2.$R $W Prompt your assistant:$R $Y'Read OMNIGATE.md before starting'$R"
 Write-Host ""

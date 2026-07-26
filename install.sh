@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-C='\033[0;36m'; G='\033[0;32m'; Y='\033[1;33m'; D='\033[0;90m'; W='\033[0;37m'
-H='\033[30;46m'; N='\033[0m'; DC='\033[0;36m'
-BF=$'\xe2\x96\x88'; BL=$'\xe2\x96\x91'; BE=$'\xe2\x96\x93'
-SPIN=('|' '/' '-' '\'); SI=0
+# ANSI Colors & Formatting for Modern Cyber Terminal
+ESC=$'\x1b'
+R="${ESC}[0m"; B="${ESC}[1m"; D="${ESC}[2m"
+C="${ESC}[36m"; BC="${ESC}[96m"; M="${ESC}[35m"; BM="${ESC}[95m"
+G="${ESC}[32m"; BG="${ESC}[92m"; Y="${ESC}[93m"; W="${ESC}[97m"
+HC="${ESC}[?25l"; SC="${ESC}[?25h"; Up8="${ESC}[8A"; ClrD="${ESC}[0J"
+Highlight="${ESC}[30;46m"
+
+cTL=$'\xe2\x94\x8c'; cTR=$'\xe2\x94\x90'; cBL=$'\xe2\x94\x94'; cBR=$'\xe2\x94\x98'
+cH=$'\xe2\x94\x80'; cV=$'\xe2\x94\x82'; cPlay=$'\xe2\x96\xb6'; cArrow=$'\xc2\xbb'
+
+BlockFull=$'\xe2\x96\x88'; BlockDark=$'\xe2\x96\x93'; BlockLight=$'\xe2\x96\x91'
+SpinChars=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 
 TARGET_DIR="."; ASSISTANT=""
 RAW="https://raw.githubusercontent.com/oznerta/universal-ai-gateway-kit/main"
@@ -15,40 +24,59 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-OPTS=("Antigravity / Gemini:antigravity" "Claude Code:claude" "Cursor:cursor"
-  "Windsurf:windsurf" "GitHub Copilot:copilot" "OpenAI Codex CLI:codex"
-  "Aider:aider" "Continue.dev:continue")
+OPTS=(
+  "Antigravity / Gemini:antigravity:Google DeepMind Agentic Pair Programming"
+  "Claude Code:claude:Anthropic Claude Terminal Assistant"
+  "Cursor:cursor:AI-Native Code Editor System"
+  "Windsurf:windsurf:Codeium Cascade AI Environment"
+  "GitHub Copilot:copilot:Microsoft Copilot Workspace Rules"
+  "OpenAI Codex CLI:codex:OpenAI Autonomous Codex Engine"
+  "Aider:aider:Git-Aware Terminal Pair Programmer"
+  "Continue.dev:continue:Open-Source IDE Extension Protocol"
+)
 NUM=${#OPTS[@]}
 
-header() {
+print_header() {
+  local bar62=""
+  for ((i=0; i<62; i++)); do bar62+="$cH"; done
   echo ""
-  echo -e "  ${D}================================================================${N}"
-  echo -e "  ${C}   O M N I G A T E   A I                            v1.0.0${N}"
-  echo -e "  ${D}================================================================${N}"
+  echo -e "  ${BC}${cTL}${bar62}${cTR}${R}"
+  echo -e "  ${BC}${cV}${R}                                                              ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}   ${BM}${B}O M N I G A T E   A I${R}   ${D}//${R}   ${C}${B}UNIVERSAL GOVERNANCE ENGINE${R}  ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}   ${D}Autonomous Policy, Secret Shielding & Persona Gate v1.0${R}  ${BC}${cV}${R}"
+  echo -e "  ${BC}${cV}${R}                                                              ${BC}${cV}${R}"
+  echo -e "  ${BC}${cBL}${bar62}${cBR}${R}"
   echo ""
 }
 
+# ── Interactive Assistant Selector (Flicker-Free ANSI) ──
 if [ -z "$ASSISTANT" ]; then
+  echo -ne "$HC"
   SEL=0
+  clear 2>/dev/null || true
+  print_header
+  echo -e "  ${W}${B}SELECT YOUR AI ASSISTANT ADAPTER${R}"
+  echo -e "  ${D}Navigate with Up/Down Arrow keys, press Enter to confirm.${R}"
+  echo ""
+
   draw_menu() {
     for ((i=0; i<NUM; i++)); do
-      label="${OPTS[i]%%:*}"
+      local item="${OPTS[i]}"
+      local name="${item%%:*}"
+      local rest="${item#*:}"
+      local desc="${rest#*:}"
+      local namePad
+      printf -v namePad "%-22s" "$name"
+
       if [ $i -eq $SEL ]; then
-        printf "  ${H} > %-56s${N}\n" "$label"
+        echo -e "  ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R} ${BC}${cArrow} ${desc}${R}"
       else
-        printf "    ${D}%-56s${N}\n" "$label"
+        echo -e "    ${D}${namePad}   ${cArrow} ${desc}${R}"
       fi
     done
   }
 
-  clear
-  header
-  echo -e "  ${W}SELECT YOUR AI ASSISTANT${N}"
-  echo -e "  ${D}Use arrow keys to navigate, Enter to confirm.${N}"
-  echo ""
-  tput civis 2>/dev/null || true
   draw_menu
-
   while true; do
     read -rsn1 key 2>/dev/null || break
     if [[ $key == $'\x1b' ]]; then
@@ -57,27 +85,33 @@ if [ -z "$ASSISTANT" ]; then
         '[A') SEL=$(( (SEL - 1 + NUM) % NUM )) ;;
         '[B') SEL=$(( (SEL + 1) % NUM )) ;;
       esac
-    elif [[ $key == "" ]]; then break
-    else continue
+    elif [[ $key == "" ]]; then
+      break
+    else
+      continue
     fi
-    printf "\033[${NUM}A"
+    echo -ne "${Up8}${ClrD}"
     draw_menu
   done
-  tput cnorm 2>/dev/null || true
-  ASSISTANT="${OPTS[$SEL]#*:}"
+  echo -ne "$SC"
+  selected_pair="${OPTS[$SEL]}"
+  rest="${selected_pair#*:}"
+  ASSISTANT="${rest%%:*}"
 fi
 
-# ── Deploy (NO clear — avoids flash) ──
+# ── Deployment Sequence ──
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
+bar62=""
+for ((i=0; i<62; i++)); do bar62+="$cH"; done
+
 echo ""
-echo ""
-echo -e "  ${DC}----------------------------------------------------------------${N}"
-echo -e "  ${W}DEPLOYING${N}"
-echo -e "  ${DC}----------------------------------------------------------------${N}"
-echo -e "  ${D}Target   ${TARGET_DIR}${N}"
-echo -e "  ${D}Adapter  ${ASSISTANT^^}${N}"
+echo -e "  ${BC}${bar62}${R}"
+echo -e "  ${BM}${B}⚡ DEPLOYING OMNIGATE AI GOVERNANCE MATRIX${R}"
+echo -e "  ${BC}${bar62}${R}"
+echo -e "  ${D}Target Directory :${R} ${W}${TARGET_DIR}${R}"
+echo -e "  ${D}Selected Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
 echo ""
 
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -118,62 +152,80 @@ esac
 
 TOTAL=$((${#FILES[@]} + 1)); STEP=0
 
-show_bar() {
-  local pct=$(($1 * 100 / $2)) w=40
-  local f=$((pct * w / 100))
-  local bar="" edge="" empty=$((w - f))
-  for ((i=0; i<f; i++)); do bar+="$BF"; done
-  if [ $f -gt 0 ] && [ $f -lt $w ]; then edge="$BE"; empty=$((empty - 1)); fi
-  bar+="$edge"
-  for ((i=0; i<empty; i++)); do bar+="$BL"; done
-  local s="${SPIN[$((SI % 4))]}"
-  SI=$((SI + 1))
-  printf "\r  ${C}%s  %s  %3d%%   %-24s${N}\033[K" "$s" "$bar" "$pct" "$3"
+render_progress() {
+  local step=$1 total=$2 label=$3
+  local pct=$((step * 100 / total)) barWidth=32
+  local filled=$((pct * barWidth / 100))
+  local edge="" empty=0
+  if [ $filled -gt 0 ] && [ $filled -lt $barWidth ]; then
+    edge="$BlockDark"
+    empty=$((barWidth - filled - 1))
+  else
+    empty=$((barWidth - filled))
+  fi
+  [ $empty -lt 0 ] && empty=0
+
+  local barStr=""
+  for ((i=0; i<filled; i++)); do barStr+="$BlockFull"; done
+  barStr+="$edge"
+  for ((i=0; i<empty; i++)); do barStr+="$BlockLight"; done
+
+  local spin="${SpinChars[$((step % ${#SpinChars[@]}))]}"
+  printf "\r  ${BM}%s${R} ${BC}%s${R} ${Y}%3d%%${R} ${D}%s${R}\033[K" "$spin" "$barStr" "$pct" "$label"
 }
 
-fetch() {
-  local dest="$TARGET_DIR/${2:-$1}"
+fetch_file() {
+  local rel="$1" dest="$TARGET_DIR/${2:-$1}"
   mkdir -p "$(dirname "$dest")"
-  if [ -f "$SD/$1" ] 2>/dev/null; then cp "$SD/$1" "$dest"
-  else curl -fsSL "$RAW/$1" -o "$dest"; fi
+  if [ -f "$SD/$rel" ] 2>/dev/null; then cp "$SD/$rel" "$dest"
+  else curl -fsSL "$RAW/$rel" -o "$dest"; fi
 }
 
-tput civis 2>/dev/null || true
+echo -ne "$HC"
 for f in "${FILES[@]}"; do
   STEP=$((STEP + 1))
-  show_bar $STEP $TOTAL "$(basename "$f")"
-  fetch "$f"
+  render_progress $STEP $TOTAL "Compiling $(basename "$f")"
+  fetch_file "$f"
+  sleep 0.02
 done
 STEP=$((STEP + 1))
-show_bar $STEP $TOTAL "$AD"
-fetch "$AS" "$AD"
+render_progress $STEP $TOTAL "Binding $AD"
+fetch_file "$AS" "$AD"
 
-sleep 0.3
+sleep 0.25
 printf "\r\033[K"
-tput cnorm 2>/dev/null || true
+echo -ne "$SC"
 
-# ── Results cascade ──
-result() { sleep 0.06; echo -e "  [${G}OK${N}] $(printf '%-20s' "$1") $2"; }
-
-result "Core Loader"       "OMNIGATE.md"
-result "Context Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
-result "Governance Engine"  "12 Task-Gated Rules"
-result "Reviewer Agents"    "6 Subagent Reviewers"
-result "Assistant Adapter"  "$AD"
-
+# ── Secret Shielding (.gitignore) ──
 GI="$TARGET_DIR/.gitignore"
 SH=$'\n# OmniGate AI Secret Protection\n.env\n.env.*\n*.pem\n*.key\nsecrets.*\ncredentials.json\n.mcp.json'
 if [ -f "$GI" ]; then
   grep -q "OmniGate AI Secret Protection" "$GI" || echo "$SH" >> "$GI"
-else echo "$SH" | sed '1d' > "$GI"; fi
-result "Secret Shielding"  ".gitignore updated"
+else
+  echo "$SH" | sed '1d' > "$GI"
+fi
+
+# ── Staggered Matrix Cascade Reveal ──
+show_ok() {
+  sleep 0.06
+  local namePad
+  printf -v namePad "%-20s" "$1"
+  echo -e "  ${BC}[${BG}+${BC}]${R} ${W}${namePad}${R} ${D}${cArrow}${R} ${BC}$2${R}"
+}
+
+show_ok "Core Bootstrap"     "OMNIGATE.md (v1.0.0)"
+show_ok "Project Blueprint"  ".omnigate/PROJECT-CONTEXT.md"
+show_ok "Governance Engine"  "12 Task-Gated Rules Active"
+show_ok "Reviewer Agents"    "6 Autonomous Subagents"
+show_ok "Assistant Adapter"  "$AD"
+show_ok "Secret Shielding"   "Protected via .gitignore"
 
 echo ""
-echo -e "  ${D}================================================================${N}"
-echo -e "  ${G}   INSTALLATION COMPLETE${N}"
-echo -e "  ${D}================================================================${N}"
+echo -e "  ${BG}${cTL}${bar62}${cTR}${R}"
+echo -e "  ${BG}${cV}  ${W}${B}GOVERNANCE MATRIX ONLINE -- READY FOR PAIR PROGRAMMING${R}  ${BG}${cV}${R}"
+echo -e "  ${BG}${cBL}${bar62}${cBR}${R}"
 echo ""
-echo -e "  ${W}Next:${N}"
-echo -e "    ${D}1. Review .omnigate/PROJECT-CONTEXT.md${N}"
-echo -e "    ${D}2. Start coding with your AI assistant${N}"
+echo -e "  ${W}${B}Next Steps:${R}"
+echo -e "    ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W} to verify your stack.${R}"
+echo -e "    ${BC}2.${R} ${W}Prompt your assistant:${R} ${Y}'Read OMNIGATE.md before starting'${R}"
 echo ""

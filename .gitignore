@@ -1,0 +1,88 @@
+# --------------------------------------------------
+# Universal AI Gateway Kit — .gitignore
+# Drop-in safe for any project. Covers common OS,
+# IDE, language, and secret file patterns.
+# --------------------------------------------------
+
+# ── Secrets & Environment ──────────────────────────
+.env
+.env.*
+!.env.example
+.mcp.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ── OS Generated ───────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# ── IDE & Editor ───────────────────────────────────
+.idea/
+.vscode/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+
+# ── Node.js ────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+dist/
+.next/
+.nuxt/
+.output/
+
+# ── Python ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+.tox/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# ── Go ─────────────────────────────────────────────
+vendor/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# ── Rust ───────────────────────────────────────────
+target/
+Cargo.lock
+
+# ── .NET / C# ──────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+
+# ── Java / JVM ─────────────────────────────────────
+*.class
+*.jar
+*.war
+build/
+.gradle/
+
+# ── Misc Build Artifacts ──────────────────────────
+coverage/
+*.log
+tmp/
+temp/

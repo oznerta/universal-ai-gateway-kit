@@ -1,0 +1,10 @@
+# Aider AI Adapter — OmniGate AI
+
+read:
+  - OMNIGATE.md
+  - .omnigate/rules/hard-stops.md
+  - .omnigate/rules/secret-handling.md
+  - .omnigate/PROJECT-CONTEXT.md
+
+lint-cmd: "auto"
+auto-commits: false

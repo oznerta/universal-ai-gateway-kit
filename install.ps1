@@ -17,7 +17,7 @@ $Opts = @(
   @{ N = "Continue.dev";         K = "continue";    D = "Open-Source IDE Extension Protocol" }
 )
 
-# 100% Safe 7-Bit ASCII & Responsive 46-Col Palette
+# 100% Safe 7-Bit ASCII & Minimalist Colors
 $E = [char]27
 $R = "$E`[0m"
 $B = "$E`[1m"
@@ -36,34 +36,21 @@ $Up8 = "$E`[8A"
 $ClrD = "$E`[0J"
 $Highlight = "$E`[30;46m"
 
-$cTL = [string][char]0x250C
-$cTR = [string][char]0x2510
-$cBL = [string][char]0x2514
-$cBR = [string][char]0x2518
 $cH  = [string][char]0x2500
-$cV  = [string][char]0x2502
 $cPlay = [string][char]0x25B6
 $cArrow = [string][char]0x00BB
 
-$X = [string][char]0x2588  # Full Block for Logo
+$X = [string][char]0x2588
 $BlockDark  = [string][char]0x2593
 $BlockLight = [string][char]0x2591
 $SpinChars  = @("|", "/", "-", "\")
 
 function Print-Header {
-  $bar46 = $cH * 46
+  $line43 = $cH * 43
   Write-Host ""
-  Write-Host "  $BC$cTL$bar46$cTR$R"
-  Write-Host "  $BC$cV$R                                              $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X$X$X$X $X   $X $X$X$X  $X$X$X   $X$X$X$X █████ $R $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X $X $X$X  $X  $X   $X   $X  $X   $X  █   $R $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X █ $X █ $X$X  $X  $X   $X$X$X$X $X$X$X$X  ████ $R $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B$X   $X  $X   $X █  $X$X  $X   $X   $X  $X   $X  █   $R $BC$cV$R"
-  Write-Host "  $BC$cV$R  $BM$B $X$X$X   $X   $X █   $X $X$X$X  $X   $X  $X   $X  █████$R $BC$cV$R"
-  Write-Host "  $BC$cV$R                                              $BC$cV$R"
-  Write-Host "  $BC$cV$R     $C$B UNIVERSAL GOVERNANCE ENGINE v1.0.0 $R    $BC$cV$R"
-  Write-Host "  $BC$cV$R                                              $BC$cV$R"
-  Write-Host "  $BC$cBL$bar46$cBR$R"
+  Write-Host "   $BC$B O M N I G A T E   A I$R  $D//$R  $Y$B v1.0.0$R"
+  Write-Host "   $D Universal Agent Governance System$R"
+  Write-Host "   $BC$line43$R"
   Write-Host ""
 }
 
@@ -74,8 +61,8 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   try { Clear-Host } catch {}
   Print-Header
 
-  Write-Host "  $W$B SELECT YOUR AI ASSISTANT ADAPTER $R"
-  Write-Host "  $D Navigate with Up/Down Arrow keys, press Enter.$R"
+  Write-Host "   $W$B SELECT YOUR AI ASSISTANT ADAPTER $R"
+  Write-Host "   $D Navigate with Up/Down Arrow keys, press Enter.$R"
   Write-Host ""
 
   function Redraw-Menu([int]$Idx) {
@@ -83,9 +70,9 @@ if ([string]::IsNullOrEmpty($Assistant)) {
       $opt = $Opts[$i]
       $namePad = $opt.N.PadRight(20)
       if ($i -eq $Idx) {
-        Write-Host "  $BC$cPlay$R $Highlight $namePad $R"
+        Write-Host "   $BC$cPlay$R $Highlight $namePad $R"
       } else {
-        Write-Host "    $D$namePad$R"
+        Write-Host "     $D$namePad$R"
       }
     }
   }
@@ -115,13 +102,13 @@ if ([string]::IsNullOrEmpty($Assistant)) {
 }
 
 # ── Deployment Sequence ──
-$bar46 = $cH * 46
+$line43 = $cH * 43
 Write-Host ""
-Write-Host "  $BC$bar46$R"
-Write-Host "  $BM$B DEPLOYING OMNIGATE AI GOVERNANCE MATRIX $R"
-Write-Host "  $BC$bar46$R"
-Write-Host "  $D Target  :$R $W$TargetDir$R"
-Write-Host "  $D Adapter :$R $BC$B$($Assistant.ToUpper())$R"
+Write-Host "   $BC$line43$R"
+Write-Host "   $BM$B DEPLOYING OMNIGATE AI $R"
+Write-Host "   $BC$line43$R"
+Write-Host "   $D Target  :$R $W$TargetDir$R"
+Write-Host "   $D Adapter :$R $BC$B$($Assistant.ToUpper())$R"
 Write-Host ""
 
 $ScriptDir = $PSScriptRoot
@@ -167,7 +154,7 @@ function Render-Progress {
   param([int]$StepNum, [int]$MaxSteps, [string]$Label)
   if ($MaxSteps -le 0) { $MaxSteps = 1 }
   $pct = [int]($StepNum * 100 / $MaxSteps)
-  $barWidth = 24
+  $barWidth = 20
   $filled = [int]($pct * $barWidth / 100)
   $edge = ""
   if ($filled -gt 0 -and $filled -lt $barWidth) {
@@ -182,8 +169,8 @@ function Render-Progress {
   $spin = $SpinChars[$StepNum % $SpinChars.Count]
   $pctStr = $pct.ToString().PadLeft(3)
 
-  $line = "  $BM$spin$R $BC$barStr$R $Y$pctStr%$R $D$Label$R"
-  Write-Host ("`r" + $line.PadRight(70)) -NoNewline
+  $line = "   $BM$spin$R $BC$barStr$R $Y$pctStr%$R $D$Label$R"
+  Write-Host ("`r" + $line.PadRight(65)) -NoNewline
 }
 
 function Download-Component {
@@ -214,7 +201,7 @@ Render-Progress -StepNum $CurrentStep -MaxSteps $TotalSteps -Label "Binding $($A
 Download-Component -RelPath $Adapter.S -DestRelPath $Adapter.D
 
 Start-Sleep -Milliseconds 250
-Write-Host ("`r" + (" " * 70)) -NoNewline
+Write-Host ("`r" + (" " * 65)) -NoNewline
 Write-Host "`r"
 Write-Host $SC -NoNewline
 
@@ -242,16 +229,14 @@ foreach ($comp in $Components) {
   Start-Sleep -Milliseconds 60
   $namePadded = $comp.Name.PadRight(18)
   $valPadded = $comp.Val
-  Write-Host "  $BC`[$BG`+$BC`]$R $W$namePadded$R $D$cArrow$R $BC$valPadded$R"
+  Write-Host "   $BC`[$BG`+$BC`]$R $W$namePadded$R $D$cArrow$R $BC$valPadded$R"
 }
 
-$box46 = $cH * 46
 Write-Host ""
-Write-Host "  $BG$cTL$box46$cTR$R"
-Write-Host "  $BG$cV  $W$B OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING  $R$BG$cV$R"
-Write-Host "  $BG$cBL$box46$cBR$R"
+Write-Host "   $BG$B OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING $R"
+Write-Host "   $BC$line43$R"
 Write-Host ""
-Write-Host "  $W$B Next Steps:$R"
-Write-Host "    $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W$R"
-Write-Host "    $BC2.$R $W Prompt: $Y'Read OMNIGATE.md before starting'$R"
+Write-Host "   $W$B Next Steps:$R"
+Write-Host "     $BC1.$R $W Open $BC.omnigate/PROJECT-CONTEXT.md$W$R"
+Write-Host "     $BC2.$R $W Prompt: $Y'Read OMNIGATE.md before starting'$R"
 Write-Host ""

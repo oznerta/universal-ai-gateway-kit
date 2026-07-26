@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ANSI Colors & Formatting for Modern Responsive Terminal
+# ANSI Colors & Formatting for Modern Minimalist Terminal
 ESC=$'\x1b'
 R="${ESC}[0m"; B="${ESC}[1m"; D="${ESC}[2m"
 C="${ESC}[36m"; BC="${ESC}[96m"; M="${ESC}[35m"; BM="${ESC}[95m"
@@ -9,9 +9,7 @@ G="${ESC}[32m"; BG="${ESC}[92m"; Y="${ESC}[93m"; W="${ESC}[97m"
 HC="${ESC}[?25l"; SC="${ESC}[?25h"; Up8="${ESC}[8A"; ClrD="${ESC}[0J"
 Highlight="${ESC}[30;46m"
 
-cTL=$'\xe2\x94\x8c'; cTR=$'\xe2\x94\x90'; cBL=$'\xe2\x94\x94'; cBR=$'\xe2\x94\x98'
-cH=$'\xe2\x94\x80'; cV=$'\xe2\x94\x82'; cPlay=$'\xe2\x96\xb6'; cArrow=$'\xc2\xbb'
-
+cH=$'\xe2\x94\x80'; cPlay=$'\xe2\x96\xb6'; cArrow=$'\xc2\xbb'
 X=$'\xe2\x96\x88'; BlockDark=$'\xe2\x96\x93'; BlockLight=$'\xe2\x96\x91'
 SpinChars=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 
@@ -37,20 +35,12 @@ OPTS=(
 NUM=${#OPTS[@]}
 
 print_header() {
-  local bar46=""
-  for ((i=0; i<46; i++)); do bar46+="$cH"; done
+  local line43=""
+  for ((i=0; i<43; i++)); do line43+="$cH"; done
   echo ""
-  echo -e "  ${BC}${cTL}${bar46}${cTR}${R}"
-  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}${X}${X}   ${X}${X}${X}${X} ${X}   ${X} ${X}${X}${X}  ${X}${X}${X}   ${X}${X}${X}${X} ${X}${X}${X}${X}${X} ${R} ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X} ${X} ${X}${X}  ${X}  ${X}   ${X}   ${X}  ${X}   ${X}  ${X}   ${R} ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X} ${X} ${X} ${X}${X}  ${X}  ${X}   ${X}${X}${X}${X} ${X}${X}${X}${X}  ${X}${X}${X}${X} ${R} ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B}${X}   ${X}  ${X}   ${X} ${X}  ${X}${X}  ${X}   ${X}   ${X}  ${X}   ${X}  ${X}   ${R} ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}  ${BM}${B} ${X}${X}${X}   ${X}   ${X} ${X}   ${X} ${X}${X}${X}  ${X}   ${X}  ${X}   ${X}  ${X}${X}${X}${X}${X}${R} ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}     ${C}${B}UNIVERSAL GOVERNANCE ENGINE v1.0.0${R}    ${BC}${cV}${R}"
-  echo -e "  ${BC}${cV}${R}                                              ${BC}${cV}${R}"
-  echo -e "  ${BC}${cBL}${bar46}${cBR}${R}"
+  echo -e "   ${BC}${B}O M N I G A T E   A I${R}  ${D}//${R}  ${Y}${B}v1.0.0${R}"
+  echo -e "   ${D}Universal Agent Governance System${R}"
+  echo -e "   ${BC}${line43}${R}"
   echo ""
 }
 
@@ -60,8 +50,8 @@ if [ -z "$ASSISTANT" ]; then
   SEL=0
   clear 2>/dev/null || true
   print_header
-  echo -e "  ${W}${B}SELECT YOUR AI ASSISTANT ADAPTER${R}"
-  echo -e "  ${D}Navigate with Up/Down Arrow keys, press Enter.${R}"
+  echo -e "   ${W}${B}SELECT YOUR AI ASSISTANT ADAPTER${R}"
+  echo -e "   ${D}Navigate with Up/Down Arrow keys, press Enter.${R}"
   echo ""
 
   draw_menu() {
@@ -72,9 +62,9 @@ if [ -z "$ASSISTANT" ]; then
       printf -v namePad "%-20s" "$name"
 
       if [ $i -eq $SEL ]; then
-        echo -e "  ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R}"
+        echo -e "   ${BC}${cPlay}${R} ${Highlight} ${namePad} ${R}"
       else
-        echo -e "    ${D}${namePad}${R}"
+        echo -e "     ${D}${namePad}${R}"
       fi
     done
   }
@@ -106,15 +96,15 @@ fi
 mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
-bar46=""
-for ((i=0; i<46; i++)); do bar46+="$cH"; done
+line43=""
+for ((i=0; i<43; i++)); do line43+="$cH"; done
 
 echo ""
-echo -e "  ${BC}${bar46}${R}"
-echo -e "  ${BM}${B}⚡ DEPLOYING OMNIGATE AI GOVERNANCE MATRIX${R}"
-echo -e "  ${BC}${bar46}${R}"
-echo -e "  ${D}Target  :${R} ${W}${TARGET_DIR}${R}"
-echo -e "  ${D}Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
+echo -e "   ${BC}${line43}${R}"
+echo -e "   ${BM}${B}DEPLOYING OMNIGATE AI${R}"
+echo -e "   ${BC}${line43}${R}"
+echo -e "   ${D}Target  :${R} ${W}${TARGET_DIR}${R}"
+echo -e "   ${D}Adapter :${R} ${BC}${B}${ASSISTANT^^}${R}"
 echo ""
 
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
@@ -157,7 +147,7 @@ TOTAL=$((${#FILES[@]} + 1)); STEP=0
 
 render_progress() {
   local step=$1 total=$2 label=$3
-  local pct=$((step * 100 / total)) barWidth=24
+  local pct=$((step * 100 / total)) barWidth=20
   local filled=$((pct * barWidth / 100))
   local edge="" empty=0
   if [ $filled -gt 0 ] && [ $filled -lt $barWidth ]; then
@@ -174,7 +164,7 @@ render_progress() {
   for ((i=0; i<empty; i++)); do barStr+="$BlockLight"; done
 
   local spin="${SpinChars[$((step % ${#SpinChars[@]}))]}"
-  printf "\r  ${BM}%s${R} ${BC}%s${R} ${Y}%3d%%${R} ${D}%s${R}\033[K" "$spin" "$barStr" "$pct" "$label"
+  printf "\r   ${BM}%s${R} ${BC}%s${R} ${Y}%3d%%${R} ${D}%s${R}\033[K" "$spin" "$barStr" "$pct" "$label"
 }
 
 fetch_file() {
@@ -213,7 +203,7 @@ show_ok() {
   sleep 0.06
   local namePad
   printf -v namePad "%-18s" "$1"
-  echo -e "  ${BC}[${BG}+${BC}]${R} ${W}${namePad}${R} ${D}${cArrow}${R} ${BC}$2${R}"
+  echo -e "   ${BC}[${BG}+${BC}]${R} ${W}${namePad}${R} ${D}${cArrow}${R} ${BC}$2${R}"
 }
 
 show_ok "Core Bootstrap"     "OMNIGATE.md (v1.0.0)"
@@ -224,11 +214,10 @@ show_ok "Assistant Adapter"  "$AD"
 show_ok "Secret Shielding"   "Protected via .gitignore"
 
 echo ""
-echo -e "  ${BG}${cTL}${bar46}${cTR}${R}"
-echo -e "  ${BG}${cV}  ${W}${B}OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING${R}  ${BG}${cV}${R}"
-echo -e "  ${BG}${cBL}${bar46}${cBR}${R}"
+echo -e "   ${BG}${B}OMNIGATE ONLINE -- READY FOR PAIR PROGRAMMING${R}"
+echo -e "   ${BC}${line43}${R}"
 echo ""
-echo -e "  ${W}${B}Next Steps:${R}"
-echo -e "    ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W}${R}"
-echo -e "    ${BC}2.${R} ${W}Prompt: ${Y}'Read OMNIGATE.md before starting'${R}"
+echo -e "   ${W}${B}Next Steps:${R}"
+echo -e "     ${BC}1.${R} ${W}Open ${BC}.omnigate/PROJECT-CONTEXT.md${W}${R}"
+echo -e "     ${BC}2.${R} ${W}Prompt: ${Y}'Read OMNIGATE.md before starting'${R}"
 echo ""

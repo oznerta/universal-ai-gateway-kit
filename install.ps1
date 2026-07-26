@@ -12,14 +12,14 @@ if (-not (Test-Path $TargetDir)) {
 $TargetDir = (Resolve-Path $TargetDir).Path
 
 $Options = @(
-  @{ Name = "Antigravity / Gemini"; Key = "antigravity"; Icon = "✨" },
-  @{ Name = "Claude Code"; Key = "claude"; Icon = "🤖" },
-  @{ Name = "Cursor"; Key = "cursor"; Icon = "🎯" },
-  @{ Name = "Windsurf"; Key = "windsurf"; Icon = "🌊" },
-  @{ Name = "GitHub Copilot"; Key = "copilot"; Icon = "🐙" },
-  @{ Name = "OpenAI Codex CLI"; Key = "codex"; Icon = "⚡" },
-  @{ Name = "Aider"; Key = "aider"; Icon = "🐍" },
-  @{ Name = "Continue.dev"; Key = "continue"; Icon = "🔄" }
+  @{ Name = "Antigravity / Gemini"; Key = "antigravity" },
+  @{ Name = "Claude Code"; Key = "claude" },
+  @{ Name = "Cursor"; Key = "cursor" },
+  @{ Name = "Windsurf"; Key = "windsurf" },
+  @{ Name = "GitHub Copilot"; Key = "copilot" },
+  @{ Name = "OpenAI Codex CLI"; Key = "codex" },
+  @{ Name = "Aider"; Key = "aider" },
+  @{ Name = "Continue.dev"; Key = "continue" }
 )
 
 if ([string]::IsNullOrEmpty($Assistant)) {
@@ -27,7 +27,6 @@ if ([string]::IsNullOrEmpty($Assistant)) {
   $IsInteractive = $true
 
   try {
-    # Test if console handles ReadKey
     $null = [Console]::KeyAvailable
   } catch {
     $IsInteractive = $false
@@ -46,9 +45,9 @@ if ([string]::IsNullOrEmpty($Assistant)) {
 
       for ($i = 0; $i -lt $Options.Count; $i++) {
         if ($i -eq $Selected) {
-          Write-Host "  > $($Options[$i].Icon) $($Options[$i].Name) < " -ForegroundColor Black -BackgroundColor Cyan
+          Write-Host "  > $($Options[$i].Name) " -ForegroundColor Black -BackgroundColor Cyan
         } else {
-          Write-Host "    $($Options[$i].Icon) $($Options[$i].Name)   " -ForegroundColor Gray
+          Write-Host "    $($Options[$i].Name) " -ForegroundColor Gray
         }
       }
       Write-Host ""
@@ -67,7 +66,6 @@ if ([string]::IsNullOrEmpty($Assistant)) {
         break
       }
 
-      # Move cursor up 13 lines to redraw menu cleanly in place
       [Console]::SetCursorPosition(0, [Console]::CursorTop - 13)
       Render-Menu $SelectedIndex
     }

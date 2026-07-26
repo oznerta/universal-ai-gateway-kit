@@ -24,14 +24,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 OPTIONS=(
-  "✨ Antigravity / Gemini:antigravity"
-  "🤖 Claude Code:claude"
-  "🎯 Cursor:cursor"
-  "🌊 Windsurf:windsurf"
-  "🐙 GitHub Copilot:copilot"
-  "⚡ OpenAI Codex CLI:codex"
-  "🐍 Aider:aider"
-  "🔄 Continue.dev:continue"
+  "Antigravity / Gemini:antigravity"
+  "Claude Code:claude"
+  "Cursor:cursor"
+  "Windsurf:windsurf"
+  "GitHub Copilot:copilot"
+  "OpenAI Codex CLI:codex"
+  "Aider:aider"
+  "Continue.dev:continue"
 )
 
 if [ -z "$ASSISTANT" ]; then
@@ -56,7 +56,6 @@ if [ -z "$ASSISTANT" ]; then
   }
 
   echo ""
-  # Hide cursor
   tput civis 2>/dev/null || true
 
   render_menu
@@ -77,12 +76,10 @@ if [ -z "$ASSISTANT" ]; then
       break
     fi
 
-    # Move cursor up 13 lines to redraw menu
     printf "\033[13A"
     render_menu
   done
 
-  # Show cursor
   tput cnorm 2>/dev/null || true
 
   selected_pair="${OPTIONS[$SELECTED_INDEX]}"

@@ -4,7 +4,6 @@
 # ──────────────────────────────────────────────────────────────
 set -euo pipefail
 
-BOLD='\033[1m'
 CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -25,19 +24,19 @@ done
 
 if [ -z "$ASSISTANT" ]; then
   echo ""
-  echo -e "${CYAN}┌──────────────────────────────────────────────────────────┐${NC}"
-  echo -e "${CYAN}│  ⚡ OMNIGATE AI — Universal AI Governance Engine (v1.0.0) │${NC}"
-  echo -e "${CYAN}└──────────────────────────────────────────────────────────┘${NC}"
+  echo -e "${CYAN}============================================================${NC}"
+  echo -e "${CYAN}  OMNIGATE AI -- Universal AI Governance Engine (v1.0.0)${NC}"
+  echo -e "${CYAN}============================================================${NC}"
   echo ""
   echo -e "${YELLOW}  Select your AI Assistant adapter:${NC}"
-  echo -e "    [1] ✨ Antigravity / Gemini"
-  echo -e "    [2] 🤖 Claude Code"
-  echo -e "    [3] 🎯 Cursor"
-  echo -e "    [4] 🌊 Windsurf"
-  echo -e "    [5] 🐙 GitHub Copilot"
-  echo -e "    [6] ⚡ OpenAI Codex CLI"
-  echo -e "    [7] 🐍 Aider"
-  echo -e "    [8] 🔄 Continue.dev"
+  echo "    [1] Antigravity / Gemini"
+  echo "    [2] Claude Code"
+  echo "    [3] Cursor"
+  echo "    [4] Windsurf"
+  echo "    [5] GitHub Copilot"
+  echo "    [6] OpenAI Codex CLI"
+  echo "    [7] Aider"
+  echo "    [8] Continue.dev"
   echo ""
   read -p "  Choose option [1-8] (default: 1): " choice
   case "$choice" in
@@ -57,23 +56,10 @@ mkdir -p "$TARGET_DIR"
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd)"
 
 echo ""
-echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
-echo -e " ${CYAN}🚀 Deploying OmniGate AI to:${NC} ${TARGET_DIR}"
-echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
+echo -e "${GRAY}------------------------------------------------------------${NC}"
+echo -e " ${CYAN}[>] Deploying OmniGate AI to:${NC} ${TARGET_DIR}"
+echo -e "${GRAY}------------------------------------------------------------${NC}"
 echo ""
-
-fetch_file() {
-  local rel="$1"
-  local dest="$TARGET_DIR/$rel"
-  mkdir -p "$(dirname "$dest")"
-  
-  if [ -f "$SCRIPT_DIR/$rel" ] 2>/dev/null; then
-    cp "$SCRIPT_DIR/$rel" "$dest"
-  else
-    curl -fsSL "$RAW_BASE/$rel" -o "$dest"
-  fi
-  echo -e "  [${GREEN}✔${NC}] ${GRAY}$rel${NC}"
-}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
 
@@ -100,21 +86,62 @@ FILES=(
   ".omnigate/agents/devops-engineer.md"
 )
 
+case "${ASSISTANT,,}" in
+  claude)   ADAPTER_SRC="adapters/claude/CLAUDE.md"; ADAPTER_DEST="CLAUDE.md" ;;
+  cursor)   ADAPTER_SRC="adapters/cursor/.cursorrules"; ADAPTER_DEST=".cursorrules" ;;
+  windsurf) ADAPTER_SRC="adapters/windsurf/.windsurfrules"; ADAPTER_DEST=".windsurfrules" ;;
+  copilot)  ADAPTER_SRC="adapters/copilot/.github/copilot-instructions.md"; ADAPTER_DEST=".github/copilot-instructions.md" ;;
+  codex)    ADAPTER_SRC="adapters/codex/CODEX.md"; ADAPTER_DEST="CODEX.md" ;;
+  aider)    ADAPTER_SRC="adapters/aider/.aider.conf.yml"; ADAPTER_DEST=".aider.conf.yml" ;;
+  continue) ADAPTER_SRC="adapters/continue/.continuerules"; ADAPTER_DEST=".continuerules" ;;
+  *)        ADAPTER_SRC="adapters/antigravity/AGENTS.md"; ADAPTER_DEST="AGENTS.md" ;;
+esac
+
+TOTAL_STEPS=$((${#FILES[@]} + 1))
+CURRENT_STEP=0
+
+update_progress() {
+  local step=$1
+  local total=$2
+  local label=$3
+  local percent=$((step * 100 / total))
+  local filled=$((percent * 30 / 100))
+  local empty=$((30 - filled))
+  local bar=""
+  for ((i=0; i<filled; i++)); do bar+="="; done
+  for ((i=0; i<empty; i++)); do bar+="-"; done
+  printf "\r  ${CYAN}Progress: [%s] %3d%% (%s)${NC}\033[K" "$bar" "$percent" "$label"
+}
+
+fetch_file() {
+  local rel="$1"
+  local dest="$TARGET_DIR/${2:-$1}"
+  mkdir -p "$(dirname "$dest")"
+  
+  if [ -f "$SCRIPT_DIR/$rel" ] 2>/dev/null; then
+    cp "$SCRIPT_DIR/$rel" "$dest"
+  else
+    curl -fsSL "$RAW_BASE/$rel" -o "$dest"
+  fi
+}
+
 for file in "${FILES[@]}"; do
+  CURRENT_STEP=$((CURRENT_STEP + 1))
+  update_progress "$CURRENT_STEP" "$TOTAL_STEPS" "$(basename "$file")"
   fetch_file "$file"
 done
 
-# Fetch adapter
-case "${ASSISTANT,,}" in
-  claude)   fetch_file "adapters/claude/CLAUDE.md" "CLAUDE.md" ;;
-  cursor)   fetch_file "adapters/cursor/.cursorrules" ".cursorrules" ;;
-  windsurf) fetch_file "adapters/windsurf/.windsurfrules" ".windsurfrules" ;;
-  copilot)  fetch_file "adapters/copilot/.github/copilot-instructions.md" ".github/copilot-instructions.md" ;;
-  codex)    fetch_file "adapters/codex/CODEX.md" "CODEX.md" ;;
-  aider)    fetch_file "adapters/aider/.aider.conf.yml" ".aider.conf.yml" ;;
-  continue) fetch_file "adapters/continue/.continuerules" ".continuerules" ;;
-  *)        fetch_file "adapters/antigravity/AGENTS.md" "AGENTS.md" ;;
-esac
+CURRENT_STEP=$((CURRENT_STEP + 1))
+update_progress "$CURRENT_STEP" "$TOTAL_STEPS" "$ADAPTER_DEST"
+fetch_file "$ADAPTER_SRC" "$ADAPTER_DEST"
+
+printf "\r\033[K"
+
+echo -e "  [${GREEN}OK${NC}] Core Loader        : OMNIGATE.md (v1.0.0)"
+echo -e "  [${GREEN}OK${NC}] Context Blueprint  : .omnigate/PROJECT-CONTEXT.md"
+echo -e "  [${GREEN}OK${NC}] Governance Engine  : 12 Task-Gated Rules Installed"
+echo -e "  [${GREEN}OK${NC}] Reviewer Personas  : 6 Subagent Reviewers Installed"
+echo -e "  [${GREEN}OK${NC}] Assistant Adapter  : $ADAPTER_DEST"
 
 # Secret Shielding (.gitignore)
 GITIGNORE="$TARGET_DIR/.gitignore"
@@ -127,13 +154,13 @@ if [ -f "$GITIGNORE" ]; then
 else
   echo "$SHIELD" | sed '1d' > "$GITIGNORE"
 fi
-echo -e "  [${YELLOW}🛡️${NC}] ${GRAY}.gitignore (Secret Shielding Active)${NC}"
+echo -e "  [${GREEN}OK${NC}] Secret Shielding   : Protection rules added to .gitignore"
 
 echo ""
-echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
-echo -e " ${GREEN}🎉 OmniGate AI successfully installed & ready!${NC}"
-echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
-echo -e " ${YELLOW}💡 Next Steps:${NC}"
-echo -e "    ${GRAY}1. Open .omnigate/PROJECT-CONTEXT.md to verify your tech stack.${NC}"
-echo -e "    ${GRAY}2. Start pair programming with your AI assistant!${NC}"
+echo -e "${GRAY}------------------------------------------------------------${NC}"
+echo -e " ${GREEN}[SUCCESS] OmniGate AI installed successfully and ready!${NC}"
+echo -e "${GRAY}------------------------------------------------------------${NC}"
+echo -e " ${YELLOW}Next Steps:${NC}"
+echo -e "   ${GRAY}1. Open .omnigate/PROJECT-CONTEXT.md to verify your tech stack.${NC}"
+echo -e "   ${GRAY}2. Start pair programming with your AI assistant!${NC}"
 echo ""

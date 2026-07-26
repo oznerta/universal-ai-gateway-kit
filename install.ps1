@@ -50,26 +50,6 @@ Write-Host ""
 
 $ScriptDir = $PSScriptRoot
 
-function Fetch-GatewayFile {
-  param([string]$RelPath, [string]$DestRelPath = $RelPath)
-
-  $DestPath = Join-Path $TargetDir $DestRelPath
-  $DestDir = Split-Path -Parent $DestPath
-  if (-not (Test-Path $DestDir)) { New-Item -ItemType Directory -Path $DestDir -Force | Out-Null }
-
-  $LocalSrc = if ($ScriptDir) { Join-Path $ScriptDir $RelPath } else { $null }
-
-  if ($LocalSrc -and (Test-Path $LocalSrc)) {
-    Copy-Item -Path $LocalSrc -Destination $DestPath -Force
-  } else {
-    $Url = "$RawBase/$RelPath"
-    Invoke-WebRequest -Uri $Url -OutFile $DestPath -UseBasicParsing
-  }
-
-  Write-Host "  [OK] " -NoNewline -ForegroundColor Green
-  Write-Host "$DestRelPath" -ForegroundColor Gray
-}
-
 $Files = @(
   "OMNIGATE.md",
   ".omnigate/PROJECT-CONTEXT.md",
@@ -93,21 +73,70 @@ $Files = @(
   ".omnigate/agents/devops-engineer.md"
 )
 
+# Determine adapter file
+$AdapterSrc = switch ($Assistant.ToLower()) {
+  "claude"   { @{ Rel="adapters/claude/CLAUDE.md"; Dest="CLAUDE.md" } }
+  "cursor"   { @{ Rel="adapters/cursor/.cursorrules"; Dest=".cursorrules" } }
+  "windsurf" { @{ Rel="adapters/windsurf/.windsurfrules"; Dest=".windsurfrules" } }
+  "copilot"  { @{ Rel="adapters/copilot/.github/copilot-instructions.md"; Dest=".github/copilot-instructions.md" } }
+  "codex"    { @{ Rel="adapters/codex/CODEX.md"; Dest="CODEX.md" } }
+  "aider"    { @{ Rel="adapters/aider/.aider.conf.yml"; Dest=".aider.conf.yml" } }
+  "continue" { @{ Rel="adapters/continue/.continuerules"; Dest=".continuerules" } }
+  default    { @{ Rel="adapters/antigravity/AGENTS.md"; Dest="AGENTS.md" } }
+}
+
+$TotalSteps = $Files.Count + 1
+$CurrentStep = 0
+
+function Update-ProgressBar {
+  param([int]$Step, [int]$Total, [string]$Label)
+  $Percent = [int](($Step / $Total) * 100)
+  $Width = 30
+  $Filled = [int](($Percent / 100) * $Width)
+  $Empty = $Width - $Filled
+  $Bar = ("=" * $Filled) + ("-" * $Empty)
+  
+  $Msg = "`r  Progress: [$Bar] $Percent% ($Label)".PadRight(75)
+  Write-Host $Msg -NoNewline -ForegroundColor Cyan
+}
+
+function Fetch-GatewayFile {
+  param([string]$RelPath, [string]$DestRelPath = $RelPath)
+
+  $DestPath = Join-Path $TargetDir $DestRelPath
+  $DestDir = Split-Path -Parent $DestPath
+  if (-not (Test-Path $DestDir)) { New-Item -ItemType Directory -Path $DestDir -Force | Out-Null }
+
+  $LocalSrc = if ($ScriptDir) { Join-Path $ScriptDir $RelPath } else { $null }
+
+  if ($LocalSrc -and (Test-Path $LocalSrc)) {
+    Copy-Item -Path $LocalSrc -Destination $DestPath -Force
+  } else {
+    $Url = "$RawBase/$RelPath"
+    Invoke-WebRequest -Uri $Url -OutFile $DestPath -UseBasicParsing
+  }
+}
+
 foreach ($File in $Files) {
+  $CurrentStep++
+  Update-ProgressBar $CurrentStep $TotalSteps (Split-Path $File -Leaf)
   Fetch-GatewayFile $File
 }
 
 # Fetch adapter
-switch ($Assistant.ToLower()) {
-  "claude"   { Fetch-GatewayFile "adapters/claude/CLAUDE.md" "CLAUDE.md" }
-  "cursor"   { Fetch-GatewayFile "adapters/cursor/.cursorrules" ".cursorrules" }
-  "windsurf" { Fetch-GatewayFile "adapters/windsurf/.windsurfrules" ".windsurfrules" }
-  "copilot"  { Fetch-GatewayFile "adapters/copilot/.github/copilot-instructions.md" ".github/copilot-instructions.md" }
-  "codex"    { Fetch-GatewayFile "adapters/codex/CODEX.md" "CODEX.md" }
-  "aider"    { Fetch-GatewayFile "adapters/aider/.aider.conf.yml" ".aider.conf.yml" }
-  "continue" { Fetch-GatewayFile "adapters/continue/.continuerules" ".continuerules" }
-  default    { Fetch-GatewayFile "adapters/antigravity/AGENTS.md" "AGENTS.md" }
-}
+$CurrentStep++
+Update-ProgressBar $CurrentStep $TotalSteps $AdapterSrc.Dest
+Fetch-GatewayFile $AdapterSrc.Rel $AdapterSrc.Dest
+
+# Clear progress bar line
+Write-Host "`r".PadRight(80) -NoNewline
+
+# Display Clean Component Badges
+Write-Host "  [OK] Core Loader        : OMNIGATE.md (v1.0.0)" -ForegroundColor Green
+Write-Host "  [OK] Context Blueprint  : .omnigate/PROJECT-CONTEXT.md" -ForegroundColor Green
+Write-Host "  [OK] Governance Engine  : 12 Task-Gated Rules Installed" -ForegroundColor Green
+Write-Host "  [OK] Reviewer Personas  : 6 Subagent Reviewers Installed" -ForegroundColor Green
+Write-Host "  [OK] Assistant Adapter  : $($AdapterSrc.Dest)" -ForegroundColor Green
 
 # Secret Shielding (.gitignore)
 $GitignoreFile = Join-Path $TargetDir ".gitignore"
@@ -121,8 +150,7 @@ if (Test-Path $GitignoreFile) {
 } else {
   Set-Content -Path $GitignoreFile -Value $ShieldBlock.Trim()
 }
-Write-Host "  [SHIELD] " -NoNewline -ForegroundColor Yellow
-Write-Host ".gitignore (Secret Protection Active)" -ForegroundColor Gray
+Write-Host "  [OK] Secret Shielding   : Protection rules added to .gitignore" -ForegroundColor Green
 
 Write-Host ""
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkGray
